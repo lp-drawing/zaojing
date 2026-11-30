@@ -1051,6 +1051,12 @@ if(PRESTUDY10){$('navDesign').hidden=true;nav3.hidden=true;colorNav.hidden=true;
 preBuild12();preQuiz12();switchPage('observe');
 
 
+// V13: individual preparation submission image.
+const preExport13=document.createElement('button');preExport13.id='preExport13';preExport13.type='button';preExport13.className='primary next';preExport13.textContent='下載預習成果 PNG ↓';$('preSave12').before(preExport13);
+const preSubmit13=document.createElement('p');preSubmit13.className='small';preSubmit13.textContent='完成預習後，下載構圖圖片並上載至 Google Classroom 繳交。';preExport13.after(preSubmit13);
+const preExportMsg13=document.createElement('p');preExportMsg13.className='small';preExportMsg13.setAttribute('aria-live','polite');preSubmit13.after(preExportMsg13);
+preExport13.onclick=async()=>{preExport13.disabled=true;preExportMsg13.textContent='正在製作圖片…';let url;try{const copy=$('preBoard12').cloneNode(true);copy.querySelectorAll('[stroke-dasharray]').forEach(e=>e.remove());copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width','600');copy.setAttribute('height','600');url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url;});const out=document.createElement('canvas');out.width=1200;out.height=1360;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1200,1360);c.drawImage(img,0,0,1200,1200);c.fillStyle='#234b43';c.font='bold 34px sans-serif';c.fillText('藻井藝術｜個人構圖預習',40,1240);c.font='26px sans-serif';c.fillText('幾何框架：'+preLayers12.length+' 個｜形狀：'+[...new Set(preLayers12.map(l=>shapeNames[l.type]))].join('、'),40,1280);c.fillText('觀察題：'+obsChecked8.filter(Boolean).length+'/2｜文化小測：'+preChecked12.filter(Boolean).length+'/2｜構圖嘗試：'+(preTouched12?'已嘗試':'未開始'),40,1320);downloadData('藻井_個人預習成果.png',out.toDataURL('image/png'));preExportMsg13.textContent='已產生 PNG，請在下載項目找到圖片並繳交。';}catch(e){preExportMsg13.textContent='未能輸出圖片，請再試一次。';}finally{if(url)URL.revokeObjectURL(url);preExport13.disabled=false;}};
+
  render();
 })();
 </script>
