@@ -660,7 +660,8 @@ const css9=document.createElement('style');css9.textContent='#geometryChecks9 p{
 buildLayers();showPhoto(photoIndex);updateGeometry9();
 
 // V10: pre-study release and evidence-based, non-prescriptive composition.
-const PRESTUDY10=false; // Classroom release: tasks 01–04. Coloring is held back separately.
+const CLASS_RELEASE17=Date.parse('2026-12-03T08:45:00+08:00');
+let PRESTUDY10=Date.now()<CLASS_RELEASE17; // Scheduled classroom release; Hong Kong/Taipei time.
 const tol10=0.8;
 function inside10(p,v){return v.every(([x,y],i)=>{const [X,Y]=v[(i+1)%v.length];return ((X-x)*(p[1]-y)-(Y-y)*(p[0]-x))/Math.hypot(X-x,Y-y)>=-tol10;});}
 function signed10(p,v){return Math.min(...v.map(([x,y],i)=>{const [X,Y]=v[(i+1)%v.length];return ((X-x)*(p[1]-y)-(Y-y)*(p[0]-x))/Math.hypot(X-x,Y-y);}));}
@@ -1083,7 +1084,27 @@ progressObs8();
  }
  // The navigation tabs allow direct classroom inspection. The guided next-step button still checks task 03.
  nav3.onclick=()=>{const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
- $('navDesign').hidden=false;nav3.hidden=false;
+ // V17: keep tasks 03–04 closed until the scheduled local release.
+ function applyClassRelease17(){
+   PRESTUDY10=Date.now()<CLASS_RELEASE17;
+   if(PRESTUDY10)document.documentElement.dataset.prestudy10='true';
+   else delete document.documentElement.dataset.prestudy10;
+   $('navDesign').hidden=PRESTUDY10;nav3.hidden=PRESTUDY10;
+   $('preClass12').hidden=PRESTUDY10;
+   go3.hidden=PRESTUDY10||step7!=='geometry';
+   document.querySelector('header p').textContent=PRESTUDY10?'從 3D 建築到 2D 創作｜個人課前預習':'從 3D 建築到 2D 創作｜個人預習及課堂合作學習';
+   document.querySelector('.navnote').textContent=PRESTUDY10?'個人預習・任務 01–02':'任務 01–02 個人預習・03–04 課堂合作';
+   colorNav.hidden=true;go4.hidden=true;
+   if(PRESTUDY10&&['geometry','motifs'].includes(step7))switchPage('observe');
+ }
+ const beforeRelease17=switchPage;
+ switchPage=function(p){if(Date.now()<CLASS_RELEASE17&&['design','geometry','motifs'].includes(p))return;beforeRelease17(p);};
+ applyClassRelease17();
+ let releaseTimer17;
+ function scheduleRelease17(){clearTimeout(releaseTimer17);applyClassRelease17();const delay=CLASS_RELEASE17-Date.now();if(delay>0)releaseTimer17=setTimeout(scheduleRelease17,Math.min(delay+50,2147483647));}
+ scheduleRelease17();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleRelease17();});
+ window.addEventListener('focus',scheduleRelease17);
 
  render();
 })();
