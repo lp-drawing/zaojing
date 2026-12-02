@@ -660,7 +660,7 @@ const css9=document.createElement('style');css9.textContent='#geometryChecks9 p{
 buildLayers();showPhoto(photoIndex);updateGeometry9();
 
 // V10: pre-study release and evidence-based, non-prescriptive composition.
-const CLASS_RELEASE17=Date.parse('2026-12-03T08:45:00+08:00');
+const CLASS_RELEASE17=0; // Manual release: tasks 03–04 are now open.
 let PRESTUDY10=Date.now()<CLASS_RELEASE17; // Scheduled classroom release; Hong Kong/Taipei time.
 const tol10=0.8;
 function inside10(p,v){return v.every(([x,y],i)=>{const [X,Y]=v[(i+1)%v.length];return ((X-x)*(p[1]-y)-(Y-y)*(p[0]-x))/Math.hypot(X-x,Y-y)>=-tol10;});}
