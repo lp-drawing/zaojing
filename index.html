@@ -1362,7 +1362,7 @@ progressObs8();
    }
    const w=right-left+4,h=bottom-top+4,cx=(left+right)/2,cy=(top+bottom)/2;
    const kinds=[...groupSelection22].flatMap(i=>{const k=stamps[i].k;return motifData[k].groupKinds||[k];});
-   return {w,h,kinds,art:'<g transform="scale('+(104/w)+') translate('+(-cx)+' '+(-cy)+')">'+art.join('')+'</g>'};
+   return {w,h,cx,cy,kinds,art:'<g transform="scale('+(104/w)+') translate('+(-cx)+' '+(-cy)+')">'+art.join('')+'</g>'};
  }
  $('confirmGroup22').onclick=()=>{if(!groupSelection22.size)return;try{if(motifData.length>=56)throw Error('limit');groupAsset22=registerGroup22(groupArt22());groupMode22='place';groupSelection22.clear();activeStamp=-1;board.style.cursor='crosshair';render();}catch(e){alert('未能複製整組，請減少選取的紋樣數量。');}};
  board.parentElement.addEventListener('pointerdown',e=>{
@@ -1419,6 +1419,71 @@ progressObs8();
  document.title='小小古建築師｜V22 主題紋樣與上色';
  const version22=document.createElement('span');version22.textContent='｜V22・16款紋樣';document.querySelector('header p').after(version22);
  recommendations22();groupStatus22();refreshSimple19();
+
+ // V23: a radial count is a creative choice, not a collision veto.
+ const lengthBefore23=length9;
+ length9=function(v){
+   const s=stamps[activeStamp];if(!s||mode(s)!=='ring')return lengthBefore23(v);
+   cancelStamp();
+   const count=clamp(Math.round(Number(v)||8),4,24),group=linked2(s);
+   group.forEach(t=>t.ringCount=count);
+   render();
+   // Individual ring geometry already fits and shrinks each member. Check only other objects.
+   const ids=new Set(group.map(t=>stamps.indexOf(t))),boxes=boxes9();let other=false;
+   outer:for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+     if(boxes[i].i!==boxes[j].i&&(ids.has(boxes[i].i)||ids.has(boxes[j].i))&&overlap9(boxes[i].p,boxes[j].p)){other=true;break outer;}
+   }
+   collision9.textContent=other?'已保留 '+count+' 個。與其他紋樣的範圍可能相交，可自行微調大小、間距或位置。':'已排列 '+count+' 個；需要時已自動等比縮小，避免同一圓環內互相重疊。';
+ };
+ const rotation23=updateRotation2;updateRotation2=function(){rotation23();const s=stamps[activeStamp];if(s&&mode(s)==='ring'){$('stampRepeat').min=4;$('stampRepeat').max=24;$('stampRepeat').step=1;$('repeatHelp').textContent='4–24 個自由調整；自動等角排列及縮小。與其他紋樣可能相交時只作提示，不限制數量。';}};
+ // One tap duplicates the currently selected arrangement, immediately selecting its copy.
+ const multi23=document.createElement('button');multi23.id='multiGroup23';multi23.type='button';multi23.textContent='多選組合';$('repeatGroup22').after(multi23);
+ $('repeatGroup22').textContent='複製整組';
+ $('confirmGroup22').textContent='複製所選';
+ $('cancelGroup22').textContent='取消多選';
+ function offset23(center,half){
+   const lo=Math.min(300,half),hi=Math.max(300,600-half),a=clamp(center+32,lo,hi),b=clamp(center-32,lo,hi);
+   return Math.abs(a-center)>=Math.abs(b-center)?a:b;
+ }
+ function copyGroup23(indices){
+   if(!indices.size||stamps.length>=40)return false;
+   cancelStamp();groupSelection22=new Set(indices);
+   try{
+     let k,cx,cy,scale=100;
+     const only=indices.size===1?stamps[[...indices][0]]:null;
+     if(only&&motifData[only.k].groupW&&mode(only)==='single'){
+       // Reuse a group asset rather than nesting identical SVGs on repeated copies.
+       k=only.k;cx=only.x;cy=only.y;scale=scaleOf(only);
+       const d=dim2(only),a=rad(only.angle||0),hw=(Math.abs(Math.cos(a))*d.w+Math.abs(Math.sin(a))*d.h)/2,hh=(Math.abs(Math.sin(a))*d.w+Math.abs(Math.cos(a))*d.h)/2;
+       const x=offset23(cx,hw),y=offset23(cy,hh);
+       stamps.push({...only,x,y});
+     }else{
+       const obj=groupArt22();cx=obj.cx;cy=obj.cy;
+       if(motifData.length>=56)throw Error('group limit');
+       k=registerGroup22(obj);
+       scale=Math.min(100,596/Math.max(obj.w,obj.h)*100);
+       stamps.push({k,x:offset23(cx,obj.w*scale/200),y:offset23(cy,obj.h*scale/200),angle:0,scale,arrangement:'single',repeatCount:1});
+     }
+     activeStamp=stamps.length-1;
+     cancelGroup22();render();
+     $('groupHint22').textContent='已複製並選取副本，直接拖動、旋轉或縮放即可。再按「複製整組」可繼續複製。';
+     return true;
+   }catch(e){cancelGroup22();render();alert('未能複製組合，請減少選取的紋樣或儲存後重新匯入。');return false;}
+ }
+ groupStatus22=function(){
+   const selecting=groupMode22==='select',ready=!!themeValue6()&&stamps.length>0,full=stamps.length>=40;
+   group22.hidden=step7!=='motifs';
+   $('repeatGroup22').hidden=selecting;$('repeatGroup22').disabled=!ready||activeStamp<0||full;
+   multi23.hidden=selecting;multi23.disabled=!ready||full;
+   $('chooseAll22').hidden=!selecting;$('confirmGroup22').hidden=!selecting;$('confirmGroup22').disabled=!groupSelection22.size||full;$('cancelGroup22').hidden=!selecting;
+   $('groupHint22').textContent=selecting?'點選需要合併複製的紋樣，已選 '+groupSelection22.size+' 組。按「複製所選」立即完成。':full?'已達 40 個物件上限。':activeStamp>=0?'直接按「複製整組」，副本會自動選取；如要合併不同紋樣，使用多選組合。':'先點選畫布上的紋樣（圓環或四向排列會整組選取），再按複製整組。';
+ };
+ $('repeatGroup22').onclick=()=>{if(stamps[activeStamp])copyGroup23(new Set([activeStamp]));};
+ multi23.onclick=()=>{const prev=activeStamp;cancelStamp();activeStamp=-1;groupMode22='select';groupSelection22=new Set(prev>=0?[prev]:[]);render();};
+ $('confirmGroup22').onclick=()=>copyGroup23(new Set(groupSelection22));
+ const css23=document.createElement('style');css23.textContent='#group22 .bar{gap:6px}#group22 button{min-height:44px}#multiGroup23{border-color:#8b9b90}';document.head.append(css23);
+ version22.textContent='｜V23・16款紋樣';document.title='小小古建築師｜V23 圓環與整組複製';
+ groupStatus22();
 
  render();
 })();
