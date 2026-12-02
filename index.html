@@ -1242,11 +1242,11 @@ progressObs8();
  function identityReady19(){return $('class19').value.trim()&&$('table19').value.trim();}
  function refreshSimple19(){const geom=step7==='geometry',motif=step7==='motifs',theme=!!themeValue6(),count=kinds19().length;
   identity19.hidden=quick19.hidden=progress19.hidden=cap19.hidden=!motif;export3button.hidden=!motif;stageExport2.hidden=true;summary7.hidden=true;lesson9.hidden=true;cultureSection6.hidden=true;report7.hidden=true;
-  go3.hidden=!geom||PRESTUDY10;go3.disabled=!geometryReady19();go3.title=geometryReady19()?'前往任務四':'請完成三至四層可辨認的幾何框架';
+  go3.hidden=!geom||PRESTUDY10;go3.disabled=!geometryReady19();go3.title=geometryReady19()?'前往任務四':'請完成三至四層可辨認的幾何框架';$('rotationPanel').hidden=!motif||!stamps[activeStamp];if(geom){$('feedback').textContent=geometryReady19()?'✓ 已完成 3–4 層構圖，可以前往任務四。':'請調整大小或方向，建立 3–4 層可辨認框架。';}
   $('motifs').querySelectorAll('button').forEach(x=>x.disabled=!theme);
   themeNote19.textContent=theme?'✓ 已選定主題，可以選紋樣。':'請先選擇設計主題，紋樣才會開放。';themeNote19.style.color=theme?'#28695b':'#a44f3b';
-  if(motif){$('status').textContent='';$('status').hidden=true;progress19.textContent='紋樣：'+count+'／至少 3 款'+(count>=3?' ✓':'')+(identityReady19()?'　✓ 已填班別及枱號':'　｜請填班別及枱號');export3button.disabled=!theme||count<3||!identityReady19()||exportBusy19;}
-  else{$('status').hidden=false;if(geom)$('status').textContent='構圖：'+feature9().distinct.length+' 層'+(geometryReady19()?' ✓ 可以進入任務四':'｜請完成 3–4 層可辨認框架');}
+  if(motif){stageHint7.textContent='選紋樣後點擊畫布放置；點選已放置的紋樣即可調整或刪除。';$('status').textContent='';$('status').hidden=true;progress19.textContent='紋樣：'+count+'／至少 3 款'+(count>=3?' ✓':'')+(identityReady19()?'　✓ 已填班別及枱號':'　｜請填班別及枱號');export3button.disabled=!theme||count<3||!identityReady19()||exportBusy19;}
+  else{$('status').hidden=false;if(geom){stageHint7.textContent='調整幾何框架大小及方向，完成 3–4 層構圖。';$('status').textContent='構圖：'+feature9().distinct.length+' 層';}}
   $('deleteQuick19').disabled=!stamps[activeStamp];$('undoQuick19').disabled=!stamps.length;
   $('existing19').hidden=!screenshotData19;$('removeBase19').hidden=!screenshotData19;
   if(screenshotData19){$('arrange').querySelectorAll('button[data-mode="edge"],button[data-mode="ring"]').forEach(x=>{x.disabled=true;x.title='截圖底圖沒有可辨認的幾何框架，請使用手動排列或鏡射。';});}
