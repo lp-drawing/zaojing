@@ -1076,7 +1076,7 @@ const prevProgress15=progressObs8;progressObs8=function(){prevProgress15();abBut
 progressObs8();
 
  // V16: classroom release without individual coloring.
- const CLASS_COLOR_OPEN16=true;
+ const CLASS_COLOR_OPEN16=false;
  if(!CLASS_COLOR_OPEN16){
    colorNav.hidden=true;go4.hidden=true;$('saveLineBtn').hidden=true;$('colorPage').hidden=true;
    const colorHoldStyle16=document.createElement('style');colorHoldStyle16.textContent='#navColor,#go4_7,#saveLineBtn,#colorPage{display:none!important}';document.head.append(colorHoldStyle16);
@@ -1094,7 +1094,7 @@ progressObs8();
    go3.hidden=PRESTUDY10||step7!=='geometry';
    document.querySelector('header p').textContent=PRESTUDY10?'從 3D 建築到 2D 創作｜個人課前預習':'從 3D 建築到 2D 創作｜個人預習及課堂合作學習';
    document.querySelector('.navnote').textContent=PRESTUDY10?'個人預習・任務 01–02':'任務 01–02 個人預習・03–04 課堂合作';
-   colorNav.hidden=PRESTUDY10;go4.hidden=PRESTUDY10||step7!=='motifs';
+   colorNav.hidden=true;go4.hidden=true;
    if(PRESTUDY10&&['geometry','motifs'].includes(step7))switchPage('observe');
  }
  const beforeRelease17=switchPage;
@@ -1389,7 +1389,7 @@ progressObs8();
    load22(obj);const br=obj.brush22||{};if([...$('brushType22').options].some(o=>o.value===br.type))$('brushType22').value=br.type;if(Number.isFinite(br.size)){$('brushSize').value=clamp(br.size,1,100);$('brushSize').dispatchEvent(new Event('input'));}if(/^#[0-9a-f]{6}$/i.test(br.color||'')){$('paintColor').value=br.color;selectColor();}recommendations22();refreshSimple19();
  };
  // Reopen individual painting. Keep draft save optional and separate from PNG submission.
- colorNav.hidden=PRESTUDY10;go4.hidden=PRESTUDY10||step7!=='motifs';
+ colorNav.hidden=true;go4.hidden=true;
  $('colorPage').querySelector('h2').textContent='任務五｜個人上色';
  $('colorPage').querySelector('p').textContent='可承接任務四設計，亦可直接上傳手繪線稿。選擇填色桶或不同筆刷自由上色。';
  $('brushSize').min=1;$('brushSize').max=100;$('brushSize').step=1;
@@ -1482,7 +1482,7 @@ progressObs8();
  multi23.onclick=()=>{const prev=activeStamp;cancelStamp();activeStamp=-1;groupMode22='select';groupSelection22=new Set(prev>=0?[prev]:[]);render();};
  $('confirmGroup22').onclick=()=>copyGroup23(new Set(groupSelection22));
  const css23=document.createElement('style');css23.textContent='#group22 .bar{gap:6px}#group22 button{min-height:44px}#multiGroup23{border-color:#8b9b90}';document.head.append(css23);
- version22.textContent='｜V23・16款紋樣';document.title='小小古建築師｜V23 圓環與整組複製';
+ version22.textContent='｜V24・16款紋樣';document.title='小小古建築師｜V24 圓環與整組複製';
  groupStatus22();
 
  render();
