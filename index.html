@@ -1167,6 +1167,104 @@ progressObs8();
  window.addEventListener('resize',updateLandscape18);
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateLandscape18).observe(navLayout18);
 
+
+ // V19: streamlined classroom activities and screenshot continuation.
+ let screenshotData19='', importedKinds19=new Set(), cropImage19=null, exportBusy19=false;
+ summary7.id='summary7';lesson9.id='lesson9';cultureSection6.id='cultureSection6';report7.id='report7';stageExport2.id='stageExport2';export3button.id='export3button19';
+ const hide19=document.createElement('style');
+ hide19.textContent=`
+ #navSave8,#navLoad8,#summary7,#lesson9,#cultureSection6,#report7,#stageExport2,#saveSection10,#design .home-pack,#design #refPanel{display:none!important}
+ #design #motifs button:disabled{opacity:.36;cursor:not-allowed}
+ #design .stage .hint:last-child{display:none}
+ #classIdentity19{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:6px 0 8px}
+ #classIdentity19 label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700}
+ #classIdentity19 input{width:100%;min-width:0;min-height:38px;font-size:16px;padding:5px 8px}
+ #quickActions19{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0;align-items:center}
+ #quickActions19 button{min-height:44px}
+ #deleteQuick19,#deleteStamp{color:#a43129;border:2px solid #a43129;font-weight:700}
+ #deleteQuick19:disabled,#deleteStamp:disabled{opacity:.45}
+ #export3button19{background:#234b43;color:white;min-height:44px;font-weight:700}
+ #status19{font-weight:650;color:#234b43;font-size:14px;margin:5px 0}
+ #themeNote19{color:#a44f3b;font-weight:600;font-size:14px;margin:5px 0}
+ #resume19{margin:9px 0;border:1px solid #d8d4c9;border-radius:8px;padding:9px}
+ #resume19 summary{cursor:pointer;font-weight:600;min-height:30px}
+ #resume19 .bar{margin:7px 0}
+ #known19{display:flex;flex-wrap:wrap;gap:5px 9px}
+ #known19 label{font-size:13px;display:flex;align-items:center}
+ #cropModal19{position:fixed;inset:0;z-index:100;background:#f4f1e9;overflow:auto;padding:16px}
+ #cropPanel19{max-width:850px;margin:auto;background:#fff;border:1px solid #d8d4c9;border-radius:12px;padding:14px}
+ #cropView19{display:block;max-width:100%;max-height:49vh;width:auto;height:auto;margin:8px auto;background:#ddd;touch-action:none}
+ #cropPanel19 label{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:8px;margin:4px 0}
+ #cropPanel19 input[type=range]{width:100%;min-height:30px}
+ #cropPanel19 button{min-height:44px}
+ #design .stage #board{flex:none}
+ @media screen and (orientation:landscape) and (min-width:600px){
+  #design[data-step7="motifs"]>.stage>#board{width:min(100%,730px,max(180px,calc(100vh - var(--nav-height18,70px) - 235px)))!important}
+  @supports(height:100dvh){#design[data-step7="motifs"]>.stage>#board{width:min(100%,730px,max(180px,calc(100dvh - var(--nav-height18,70px) - 235px)))!important}}
+  #design>.controls #knowledge6{margin:6px 0}
+ }
+ `;
+ document.head.append(hide19);
+ // Preserve old hidden fields for compatibility, but remove them from the classroom interface.
+ geometry7.querySelector('h2').textContent='任務三｜合作幾何構圖';
+ geometry7.querySelector('p').textContent='一起設計 3–4 層不同大小或方向的幾何框架。完成後直接前往任務四。';
+ hint8.textContent='可套疊或交疊，預留紋樣的裝飾空間。';
+ geometry7.after(go3);go3.textContent='完成構圖，前往任務四 →';
+ const motifBar19=$('motifs').parentElement.querySelector('.bar');
+ if(motifBar19)motifBar19.hidden=true;
+ $('motifs').previousElementSibling.textContent='先選設計主題，再選紋樣並點擊右側畫布放置。至少使用三款不同紋樣。';
+ themePanel6.querySelector('strong').textContent='第一步｜選擇設計主題（必填）';
+ themePanel6.querySelector('p').textContent='與組員商量主題後，才可開始選紋樣。';
+ theme6.style.width='100%';theme6.required=true;
+ const themeNote19=document.createElement('p');themeNote19.id='themeNote19';themeNote19.setAttribute('aria-live','polite');themePanel6.append(themeNote19);
+ $('motifs').after(knowledgePanel6);
+ knowledgePanel6.querySelector('p').textContent='選擇紋樣後，這裏會顯示簡短文化意義。';
+ const identity19=document.createElement('div');identity19.id='classIdentity19';identity19.innerHTML='<label>班別 <input id="class19" type="text" maxlength="12" placeholder="例如：2A" autocomplete="off"></label><label>枱號 <input id="table19" type="text" maxlength="12" placeholder="例如：3" autocomplete="off"></label>';stageHint7.after(identity19);
+ const quick19=document.createElement('div');quick19.id='quickActions19';quick19.innerHTML='<button type="button" id="deleteQuick19">刪除選取紋樣</button><button type="button" id="undoQuick19">復原最後加入</button>';identity19.after(quick19);
+ $('deleteStamp').textContent='刪除選取紋樣';$('deleteQuick19').onclick=()=>{if(stamps[activeStamp])$('deleteStamp').click();};$('undoQuick19').onclick=()=>{undoStamp();render();};
+ const progress19=document.createElement('p');progress19.id='status19';progress19.setAttribute('aria-live','polite');board.after(progress19);progress19.after(export3button);export3button.textContent='下載任務四成果 PNG';export3button.type='button';
+ const cap19=document.createElement('p');cap19.className='small';cap19.textContent='如下載失敗，請連同上方班別及枱號截圖（CAP 圖）繳交。';export3button.after(cap19);
+ const resume19=document.createElement('details');resume19.id='resume19';resume19.innerHTML='<summary>已有截圖？載入圖片繼續設計</summary><p class="small">選擇已拍攝的畫面，裁出正方形作品後可繼續加紋樣。</p><div class="bar"><button type="button" id="import19">載入截圖／PNG</button><button type="button" id="removeBase19" hidden>移除底圖</button></div><input type="file" accept="image/*" id="imageFile19" hidden><p id="imageStatus19" class="small" aria-live="polite"></p><div id="existing19" hidden><p class="small">如底圖已有紋樣，請勾選圖中實際使用的款式（計入三款要求）。</p><div id="known19"></div></div>';themePanel6.after(resume19);
+ motifData.forEach((m,i)=>{const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.onchange=()=>{if(check.checked)importedKinds19.add(i);else importedKinds19.delete(i);refreshSimple19();};label.append(check,document.createTextNode(m.name));$('known19').append(label);});
+ const cropModal19=document.createElement('div');cropModal19.id='cropModal19';cropModal19.hidden=true;cropModal19.setAttribute('role','dialog');cropModal19.setAttribute('aria-modal','true');cropModal19.innerHTML='<div id="cropPanel19"><h2>裁切截圖｜保留正方形作品</h2><p class="small">拖動綠框或調整滑桿，將框對準作品畫布。不要包括班別、工具列或文字。</p><canvas id="cropView19" aria-label="裁切預覽"></canvas><label>裁切大小 <input id="cropSize19" type="range" min="10" max="100" step="1" value="100"></label><label>左右位置 <input id="cropX19" type="range" min="0" max="100" step=".1" value="50"></label><label>上下位置 <input id="cropY19" type="range" min="0" max="100" step=".1" value="50"></label><div class="bar"><button type="button" id="cropCancel19">取消</button><button type="button" id="cropOK19" class="primary">使用此底圖，繼續加紋樣</button></div></div>';document.body.append(cropModal19);
+ function cropRect19(){const w=cropImage19.naturalWidth,h=cropImage19.naturalHeight,z=Math.max(1,Math.min(w,h)*(+$('cropSize19').value/100));return {x:(w-z)*(+$('cropX19').value/100),y:(h-z)*(+$('cropY19').value/100),z,w,h};}
+ function drawCrop19(){if(!cropImage19)return;const r=cropRect19(),c=$('cropView19'),scale=Math.min(1,850/r.w,530/r.h);c.width=Math.max(1,Math.round(r.w*scale));c.height=Math.max(1,Math.round(r.h*scale));const ctx=c.getContext('2d'),sx=c.width/r.w,sy=c.height/r.h;ctx.drawImage(cropImage19,0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.48)';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(cropImage19,r.x,r.y,r.z,r.z,r.x*sx,r.y*sy,r.z*sx,r.z*sy);ctx.strokeStyle='#237450';ctx.lineWidth=3;ctx.strokeRect(r.x*sx,r.y*sy,r.z*sx,r.z*sy);}
+ for(const id of ['cropSize19','cropX19','cropY19'])$(id).oninput=drawCrop19;
+ const cropView19=$('cropView19');let cropDragging19=false;
+ function moveCrop19(e){if(!cropImage19)return;const box=cropView19.getBoundingClientRect(),r=cropRect19();const x=(e.clientX-box.left)/box.width*r.w-r.z/2,y=(e.clientY-box.top)/box.height*r.h-r.z/2;$('cropX19').value=r.w>r.z?clamp(x/(r.w-r.z)*100,0,100):50;$('cropY19').value=r.h>r.z?clamp(y/(r.h-r.z)*100,0,100):50;drawCrop19();}
+ cropView19.addEventListener('pointerdown',e=>{cropDragging19=true;cropView19.setPointerCapture?.(e.pointerId);moveCrop19(e);e.preventDefault();});cropView19.addEventListener('pointermove',e=>{if(cropDragging19)moveCrop19(e);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])cropView19.addEventListener(ev,()=>cropDragging19=false);
+ $('import19').onclick=()=>$('imageFile19').click();$('imageFile19').onchange=()=>{const file=$('imageFile19').files[0];$('imageFile19').value='';if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);cropImage19=im;$('cropSize19').value=100;$('cropX19').value=50;$('cropY19').value=50;cropModal19.hidden=false;drawCrop19();};im.onerror=()=>{URL.revokeObjectURL(u);$('imageStatus19').textContent='未能讀取圖片，請選擇 PNG 或 JPEG。';};im.src=u;};
+ $('cropCancel19').onclick=()=>{cropModal19.hidden=true;cropImage19=null;};
+ $('cropOK19').onclick=()=>{if(!cropImage19)return;if((stamps.length||screenshotData19)&&!confirm('載入底圖會取代目前紋樣設計，確定繼續？'))return;try{const r=cropRect19(),c=document.createElement('canvas');c.width=c.height=1200;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1200,1200);ctx.drawImage(cropImage19,r.x,r.y,r.z,r.z,0,0,1200,1200);screenshotData19=c.toDataURL('image/png');refImageData='';importedKinds19.clear();$('known19').querySelectorAll('input').forEach(x=>x.checked=false);stamps.splice(0);activeStamp=-1;cancelStamp();guides=false;$('guideButton').textContent='顯示輔助線';cropModal19.hidden=true;cropImage19=null;$('imageStatus19').textContent='已載入底圖，可繼續放置紋樣。底圖本身不能移動或刪除個別紋樣。';render();}catch(e){$('imageStatus19').textContent='未能裁切，請重試。';}};
+ $('removeBase19').onclick=()=>{if(!confirm('移除截圖底圖？新加入的紋樣會保留。'))return;screenshotData19='';importedKinds19.clear();$('known19').querySelectorAll('input').forEach(x=>x.checked=false);$('imageStatus19').textContent='已移除底圖，恢復原幾何構圖。';render();};
+ function kinds19(){return [...new Set([...usedMotifs(),...(screenshotData19?importedKinds19:[])])];}
+ function geometryReady19(){return layers.length>=3&&layers.length<=4&&feature9().distinct.length>=3;}
+ function identityReady19(){return $('class19').value.trim()&&$('table19').value.trim();}
+ function refreshSimple19(){const geom=step7==='geometry',motif=step7==='motifs',theme=!!themeValue6(),count=kinds19().length;
+  identity19.hidden=quick19.hidden=progress19.hidden=cap19.hidden=!motif;export3button.hidden=!motif;stageExport2.hidden=true;summary7.hidden=true;lesson9.hidden=true;cultureSection6.hidden=true;report7.hidden=true;
+  go3.hidden=!geom||PRESTUDY10;go3.disabled=!geometryReady19();go3.title=geometryReady19()?'前往任務四':'請完成三至四層可辨認的幾何框架';
+  $('motifs').querySelectorAll('button').forEach(x=>x.disabled=!theme);
+  themeNote19.textContent=theme?'✓ 已選定主題，可以選紋樣。':'請先選擇設計主題，紋樣才會開放。';themeNote19.style.color=theme?'#28695b':'#a44f3b';
+  if(motif){$('status').textContent='';$('status').hidden=true;progress19.textContent='紋樣：'+count+'／至少 3 款'+(count>=3?' ✓':'')+(identityReady19()?'　✓ 已填班別及枱號':'　｜請填班別及枱號');export3button.disabled=!theme||count<3||!identityReady19()||exportBusy19;}
+  else{$('status').hidden=false;if(geom)$('status').textContent='構圖：'+feature9().distinct.length+' 層'+(geometryReady19()?' ✓ 可以進入任務四':'｜請完成 3–4 層可辨認框架');}
+  $('deleteQuick19').disabled=!stamps[activeStamp];$('undoQuick19').disabled=!stamps.length;
+  $('existing19').hidden=!screenshotData19;$('removeBase19').hidden=!screenshotData19;
+  if(screenshotData19){$('arrange').querySelectorAll('button[data-mode="edge"],button[data-mode="ring"]').forEach(x=>{x.disabled=true;x.title='截圖底圖沒有可辨認的幾何框架，請使用手動排列或鏡射。';});}
+  else $('arrange').querySelectorAll('button[data-mode="edge"],button[data-mode="ring"]').forEach(x=>x.removeAttribute('title'));
+ }
+ const oldChoose19=chooseMotif;chooseMotif=function(i){if(step7==='motifs'&&!themeValue6()){theme6.focus();return;}oldChoose19(i);$('motifInfo').textContent='已選 '+motifData[i].name+'，請點擊畫布放置。';refreshSimple19();};
+ const oldRender19=render;render=function(){oldRender19();if(screenshotData19&&step7==='motifs'){const frames=[...board.children].filter(x=>x.tagName.toLowerCase()==='g'&&!x.classList.contains('stamp7'));frames.forEach(x=>x.remove());const image=el('image',{x:0,y:0,width:600,height:600,href:screenshotData19,'data-screenshot19':'1','pointer-events':'none',preserveAspectRatio:'none'},board);board.insertBefore(image,board.firstElementChild.nextSibling);}refreshSimple19();};
+ const oldStatus19=updateStatus2;updateStatus2=function(){oldStatus19();refreshSimple19();};
+ const oldPage19=switchPage;switchPage=function(p){if(p==='motifs'&&step7==='geometry'&&!geometryReady19()&&!restoring9)return;const prev=restoring9;if(p==='motifs')restoring9=true;try{oldPage19(p);}finally{restoring9=prev;}refreshSimple19();};
+ go3.onclick=()=>{if(geometryReady19())switchPage('motifs');};
+ theme6.addEventListener('change',()=>{if(!themeValue6())cancelStamp();refreshSimple19();});$('customTheme6').addEventListener('input',()=>{if(!themeValue6())cancelStamp();refreshSimple19();});
+ for(const id of ['class19','table19'])$(id).addEventListener('input',refreshSimple19);
+ // New export: artwork and short identity only; keep screenshot background in final image.
+ savePNG=async function(){if(exportBusy19||step7!=='motifs'||!themeValue6()||kinds19().length<3||!identityReady19())return;exportBusy19=true;refreshSimple19();let url;try{const copy=board.cloneNode(true);copy.querySelectorAll('[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width','600');copy.setAttribute('height','600');url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));const im=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});const out=document.createElement('canvas');out.width=1200;out.height=1330;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1200,1330);c.drawImage(im,0,0,1200,1200);c.fillStyle='#234b43';c.font='bold 32px sans-serif';const label=$('class19').value.trim()+'　'+$('table19').value.trim()+'號枱';c.fillText('班別：'+$('class19').value.trim()+'　枱號：'+$('table19').value.trim(),40,1252,1120);c.font='26px sans-serif';c.fillText('設計主題：'+themeValue6(),40,1296,1120);downloadData('藻井_'+label.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_任務四.png',out.toDataURL('image/png'));}catch(e){alert('未能輸出 PNG，請截圖繳交。');}finally{if(url)URL.revokeObjectURL(url);exportBusy19=false;refreshSimple19();}};
+ export3button.onclick=()=>savePNG();
+ // Keep the task 03/04 canvas on the right, but no legacy report or progress controls.
+ refreshSimple19();
+
  render();
 })();
 </script>
