@@ -1106,6 +1106,67 @@ progressObs8();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleRelease17();});
  window.addEventListener('focus',scheduleRelease17);
 
+
+ // V18: landscape workspace — controls left, drawing board right.
+ const landscapeLayout18=window.matchMedia('(orientation: landscape) and (min-width: 600px)');
+ const rotation18=$('rotationPanel');
+ const rotationAnchor18=document.createComment('rotation panel portrait position');
+ rotation18.before(rotationAnchor18);
+ const landscapeCSS18=document.createElement('style');
+ landscapeCSS18.textContent=`
+ @media screen and (orientation:landscape) and (min-width:600px){
+   #design:not([hidden]){
+     display:grid!important;
+     grid-template-columns:minmax(0,43fr) minmax(0,57fr)!important;
+     align-items:start;gap:12px;padding:12px;width:100%;max-width:1600px;
+   }
+   #design>.controls{grid-column:1;grid-row:1;min-width:0;width:100%;order:0;overflow-wrap:anywhere}
+   #design[data-step7]>.stage{
+     grid-column:2;grid-row:1;display:block!important;
+     position:sticky!important;top:calc(var(--nav-height18,70px) + 8px);
+     align-self:start;order:1;width:100%;min-width:0;max-width:100%;
+     max-height:calc(100vh - var(--nav-height18,70px) - 16px);
+     overflow-y:auto;overscroll-behavior:contain;margin-bottom:0;
+   }
+   #design[data-step7]>.stage>#board{
+     display:block;width:min(100%,730px,max(180px,calc(100vh - var(--nav-height18,70px) - 170px)))!important;
+     height:auto;aspect-ratio:1;min-width:0!important;max-width:100%!important;margin:0 auto;
+   }
+   #design>.controls section,#design>.controls .bar,#design>.controls select,#design>.controls input{min-width:0;max-width:100%}
+   #design>.controls .layer{grid-template-columns:minmax(0,70px) minmax(0,1fr);gap:5px 8px}
+   #design>.controls #rotationPanel{margin:10px 0!important;max-height:none;overflow:visible}
+   #design>.controls #rotationPanel .bar button,#design>.controls .arrange button{min-height:44px}
+   #design>.controls .motifs{grid-template-columns:repeat(4,minmax(0,1fr))}
+   #design>.controls .motifs button{overflow-wrap:anywhere}
+   #design>.controls .editrow input{min-width:0}
+   @supports(height:100dvh){
+     #design[data-step7]>.stage{max-height:calc(100dvh - var(--nav-height18,70px) - 16px)}
+     #design[data-step7]>.stage>#board{width:min(100%,730px,max(180px,calc(100dvh - var(--nav-height18,70px) - 170px)))!important}
+   }
+ }
+ @media screen and (orientation:landscape) and (min-width:600px) and (max-width:850px){
+   #design:not([hidden]){gap:8px;padding:8px;grid-template-columns:minmax(0,45fr) minmax(0,55fr)!important}
+   #design>.controls section,#design>.stage{padding:9px}
+   #design>.controls .motifs{grid-template-columns:repeat(3,minmax(0,1fr))}
+   #design>.controls .arrange{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ `;
+ document.head.append(landscapeCSS18);
+ const navLayout18=document.querySelector('.nav');
+ function updateLandscape18(){
+   document.documentElement.style.setProperty('--nav-height18',Math.ceil(navLayout18.getBoundingClientRect().height)+'px');
+   if(landscapeLayout18.matches){
+     if(rotation18.parentNode!==motifs7)motifs7.append(rotation18);
+   }else if(rotation18.parentNode!==rotationAnchor18.parentNode){
+     rotationAnchor18.after(rotation18);
+   }
+ }
+ updateLandscape18();
+ if(landscapeLayout18.addEventListener)landscapeLayout18.addEventListener('change',updateLandscape18);
+ else landscapeLayout18.addListener(updateLandscape18);
+ window.addEventListener('resize',updateLandscape18);
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(updateLandscape18).observe(navLayout18);
+
  render();
 })();
 </script>
