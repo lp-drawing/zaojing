@@ -1291,7 +1291,7 @@ progressObs8();
   {name:'蝙蝠紋',art:'<path d="M0 -6Q-5 -17 -10 -12L-16 -25L-17 -10Q-31 -25 -48 -25Q-39 -8 -43 6Q-28 2 -22 20Q-10 10 0 34Q10 10 22 20Q28 2 43 6Q39 -8 48 -25Q31 -25 17 -10L16 -25L10 -12Q5 -17 0 -6Z M0 0V24 M-5 3Q-24 -7 -35 -15 M5 3Q24 -7 35 -15"/>',meaning:'蝠與「福」諧音，常用來表達福氣與吉祥。',use:'祥瑞祝願；四角、對稱排列。'}
  ];
  for(const m of extra20){
-   const i=motifData.length;m.description=m.meaning+' '+m.use;m.src=motifPreview(m);
+   const i=motifData.length;m.description=m.meaning+' '+m.use;m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(m.tile?'0 0 144 40':'-52 -52 104 104')+'"><g fill="none" stroke="#263f37" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">'+(m.tile?tiles2(m,3):m.art)+'</g></svg>');
    motifData.push(m);meanings.push(m.meaning);knowledge6.push([m.name,m.meaning,m.use]);
    const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src=m.src;img.alt='';b.append(img,document.createTextNode(m.name));b.onclick=()=>chooseMotif(i);$('motifs').append(b);
    const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.onchange=()=>{if(check.checked)importedKinds19.add(i);else importedKinds19.delete(i);refreshSimple19();};label.append(check,document.createTextNode(m.name));$('known19').append(label);
@@ -1303,6 +1303,110 @@ progressObs8();
  const previousRotate20=updateRotation2;
  updateRotation2=function(){previousRotate20();const s=stamps[activeStamp];if(s&&mode(s)==='edge'&&coverage(s)===100){$('repeatHelp').textContent='四邊及四角自動接合；100% 為完整外框，降低覆蓋率則保留四角空間。';}};
  refreshSimple19();
+
+ // V21: local line-art tracing, connected-object detection and manual motif extraction.
+ let vectorOnly21=false,traceUndo21=null,traceSeq21=0;
+ const builtIn21=16;
+ const traceUI21=document.createElement('div');
+ traceUI21.innerHTML='<strong>手繪線稿辨認｜測試版</strong><p class="small">載入黑色線條、白色背景的照片。可辨認整幅作品，或框選一個紋樣後加入現有設計。圖片只在此裝置處理。</p><div class="bar"><button type="button" id="traceWhole21">辨認整幅線稿</button><button type="button" id="traceOne21">擷取單一紋樣</button><button type="button" id="traceUndo21" hidden>復原匯入前設計</button></div><p class="small" id="traceStatus21" aria-live="polite"></p>';
+ resume19.after(traceUI21);
+ const traceMode21=document.createElement('div');
+ traceMode21.innerHTML='<label>線條敏感度 <input type="range" id="traceThreshold21" min="65" max="210" value="145" step="5"></label><p class="small">線條太淡可提高數值；紙張陰影太多可降低數值。</p><button type="button" class="primary" id="traceGo21">辨認並轉換為向量</button>';
+ $('cropOK19').parentElement.before(traceMode21);traceMode21.hidden=true;
+ let traceIntent21='';
+ const originalImport21=$('import19').onclick;
+ $('import19').onclick=()=>{traceIntent21='';originalImport21();};
+ for(const [id,kind] of [['traceWhole21','whole'],['traceOne21','one']])$(id).onclick=()=>{
+   if(!themeValue6()){alert('請先選擇設計主題。');theme6.focus();return;}
+   traceIntent21=kind;$('imageFile19').click();
+ };
+ const baseFile21=$('imageFile19').onchange;
+ $('imageFile19').onchange=function(e){
+   traceMode21.hidden=!traceIntent21;$('cropOK19').hidden=!!traceIntent21;
+   $('cropPanel19').querySelector('h2').textContent=traceIntent21==='whole'?'裁切整幅手繪藻井':traceIntent21==='one'?'框選一個獨立紋樣':'裁切截圖｜保留正方形作品';
+   $('cropPanel19').querySelector('p').textContent=traceIntent21==='one'?'縮小綠框並移到目標紋樣，盡量不要包含其他線條。':'將綠框對準作品，避免拍入桌面、文字或陰影。';
+   baseFile21.call(this,e);
+ };
+ function trace21(gray,N,threshold,one){
+   const mask=new Uint8Array(N*N),seen=new Uint8Array(N*N),q=new Int32Array(N*N),groups=[];
+   for(let i=0;i<gray.length;i++)mask[i]=gray[i]<threshold?1:0;
+   for(let start=0;start<mask.length;start++){
+     if(!mask[start]||seen[start])continue;
+     let head=0,tail=1,x0=N,y0=N,x1=0,y1=0;seen[start]=1;q[0]=start;
+     while(head<tail){
+       const p=q[head++],x=p%N,y=(p/N)|0;
+       x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);
+       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+         const xx=x+dx,yy=y+dy;if(xx<0||xx>=N||yy<0||yy>=N)continue;
+         const t=yy*N+xx;if(mask[t]&&!seen[t]){seen[t]=1;q[tail++]=t;}
+       }
+     }
+     if(tail>=Math.max(8,N*N*.000015)&&x1-x0>=2&&y1-y0>=2)groups.push({x0,y0,x1,y1,pixels:Array.from(q.subarray(0,tail))});
+   }
+   if(one&&groups.length){const all={x0:N,y0:N,x1:0,y1:0,pixels:[]};for(const g of groups){all.x0=Math.min(all.x0,g.x0);all.y0=Math.min(all.y0,g.y0);all.x1=Math.max(all.x1,g.x1);all.y1=Math.max(all.y1,g.y1);for(const p of g.pixels)all.pixels.push(p);}return [all];}
+   // Merge detached interior details with small enclosing motifs, not with full-size geometry frames.
+   const area=g=>(g.x1-g.x0+1)*(g.y1-g.y0+1);
+   groups.sort((a,b)=>area(a)-area(b));
+   const removed=new Set();
+   for(let i=0;i<groups.length;i++){
+     const a=groups[i];for(let j=i+1;j<groups.length;j++){
+       const b=groups[j];if(area(b)>N*N*.23)break;
+       if(a.x0>b.x0&&a.x1<b.x1&&a.y0>b.y0&&a.y1<b.y1){for(const p of a.pixels)b.pixels.push(p);removed.add(i);break;}
+     }
+   }
+   return groups.filter((g,i)=>!removed.has(i)).sort((a,b)=>area(b)-area(a));
+ }
+ // Convert ink to filled SVG outlines made of merged horizontal spans. No embedded image.
+ function path21(g,N){
+   const pixels=g.pixels.slice().sort((a,b)=>a-b),runs=[],active=new Map();let i=0;
+   while(i<pixels.length){const p=pixels[i++],y=(p/N)|0,x=p%N;let end=x+1;
+     while(i<pixels.length&&((pixels[i]/N)|0)===y&&pixels[i]%N===end){end++;i++;}
+     const key=x+':'+end,prev=active.get(key);
+     if(prev&&prev.y+prev.h===y)prev.h++;
+     else{const a={x,y,w:end-x,h:1};runs.push(a);active.set(key,a);}
+   }
+   return runs.map(a=>'M'+a.x+' '+a.y+'h'+a.w+'v'+a.h+'h-'+a.w+'Z').join('');
+ }
+ function addVector21(g,N,one){
+   const unit=600/N,w=(g.x1-g.x0+1)*unit,h=(g.y1-g.y0+1)*unit,cx=(g.x0+g.x1+1)/2,cy=(g.y0+g.y1+1)/2;
+   const path=path21(g,N),m={name:'手繪物件 '+(++traceSeq21),description:'自動擷取的原創線條；請自行判斷紋樣名稱。',vectorW:w,vectorH:h,art:'<g transform="scale('+(104/(g.x1-g.x0+1))+') translate('+(-cx)+' '+(-cy)+')"><path fill="#263f37" stroke="none" d="'+path+'"/></g>'};
+   const k=motifData.length;m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 '+(-Math.max(54,52*h/w))+' 108 '+(2*Math.max(54,52*h/w))+'">'+m.art+'</svg>');
+   motifData.push(m);meanings.push('由學生自行辨認及解說。');knowledge6.push([m.name,'原創手繪線條，系統未判斷文化名稱。','可移動、旋轉、縮放、複製及刪除。']);
+   stamps.push({k,x:one?300:cx*unit,y:one?300:cy*unit,angle:0,scale:one?Math.max(25,Math.min(100,Math.floor(140/Math.max(w,h)*100))):100,arrangement:'single',repeatCount:1});
+ }
+ const dim21=dim2;dim2=function(s,n){const m=motifData[s.k];if(m.vectorW)return {w:m.vectorW*scaleOf(s)/100,h:m.vectorH*scaleOf(s)/100};return dim21(s,n);};
+ // The custom art is normalized to its width; the existing draw function supplies matching transforms.
+ const fit21=fitSingle2;fitSingle2=function(s){if(!motifData[s.k].vectorW)return fit21(s);const d=dim2(s),a=rad(s.angle||0),hw=(Math.abs(Math.cos(a))*d.w+Math.abs(Math.sin(a))*d.h)/2,hh=(Math.abs(Math.sin(a))*d.w+Math.abs(Math.cos(a))*d.h)/2;s.x=clamp(s.x,Math.min(300,hw),Math.max(300,600-hw));s.y=clamp(s.y,Math.min(300,hh),Math.max(300,600-hh));};
+ const savedKinds21=kinds19;kinds19=function(){return [...new Set([...savedKinds21().filter(k=>k<builtIn21),...stamps.filter(s=>s.k>=builtIn21&&Number.isInteger(s.traceKind)&&s.traceKind>=0&&s.traceKind<builtIn21).map(s=>s.traceKind)])];};
+ const classUI21=document.createElement('div');classUI21.hidden=true;classUI21.innerHTML='<label for="traceKind21">手繪物件的紋樣類別（自行辨認）</label><select id="traceKind21"><option value="">未分類／幾何框架</option></select><p class="small">同一款紋樣只計一次；幾何框架不計入三款紋樣。</p>';
+ $('rotationPanel').prepend(classUI21);for(let k=0;k<builtIn21;k++)$('traceKind21').append(new Option(motifData[k].name,String(k)));
+ $('traceKind21').onchange=()=>{const s=stamps[activeStamp];if(s&&s.k>=builtIn21){s.traceKind=$('traceKind21').value===''?null:+$('traceKind21').value;refreshSimple19();}};
+ const render21=render;render=function(){render21();if(vectorOnly21&&step7==='motifs'){for(const e of [...board.children])if(e.tagName.toLowerCase()==='g'&&!e.classList.contains('stamp7'))e.remove();}const s=stamps[activeStamp];classUI21.hidden=!(s&&s.k>=builtIn21);$('traceKind21').value=s&&Number.isInteger(s.traceKind)?String(s.traceKind):'';if(vectorOnly21||screenshotData19){$('arrange').querySelectorAll('button[data-mode="edge"],button[data-mode="ring"]').forEach(e=>{e.disabled=true;e.title='匯入的線稿沒有原生幾何框架資料。';});}};
+ function saveTraceUndo21(){traceUndo21={stamps:stamps.map(s=>({...s})),vectorOnly:vectorOnly21,screenshot:screenshotData19,kinds:[...importedKinds19],guides};$('traceUndo21').hidden=false;}
+ $('traceUndo21').onclick=()=>{if(!traceUndo21||!confirm('復原匯入前的設計？匯入後的修改也會移除。'))return;const p=traceUndo21;stamps.splice(0,stamps.length,...p.stamps);vectorOnly21=p.vectorOnly;screenshotData19=p.screenshot;importedKinds19=new Set(p.kinds);$('known19').querySelectorAll('input').forEach(e=>e.checked=importedKinds19.has(+e.value));guides=p.guides;$('guideButton').textContent=guides?'隱藏輔助線':'顯示輔助線';activeStamp=-1;cancelStamp();traceUndo21=null;$('traceUndo21').hidden=true;$('traceStatus21').textContent='已復原。';render();};
+ const cropBase21=$('cropOK19').onclick;$('cropOK19').onclick=()=>{if(traceIntent21)return;const old=screenshotData19;cropBase21();if(screenshotData19&&screenshotData19!==old){vectorOnly21=false;render();}};
+ $('traceGo21').onclick=()=>{
+   if(!cropImage19||!traceIntent21)return;
+   const one=traceIntent21==='one';if(one&&stamps.length>=40){alert('物件數量已達上限，請先刪除一個。');return;}
+   try{
+     const r=cropRect19(),N=600,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(cropImage19,r.x,r.y,r.z,r.z,0,0,N,N);
+     const d=g.getImageData(0,0,N,N).data,gray=new Uint8Array(N*N);for(let i=0;i<gray.length;i++)gray[i]=Math.round(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2]);
+     const parts=trace21(gray,N,+$('traceThreshold21').value,one);
+     if(!parts.length){alert('未辨認到清晰線條。請提高敏感度或換一張黑白線稿。');return;}
+     if(!one&&parts.length===1&&!confirm('只辨認到一組相連線條，未能拆分。是否仍以單一向量物件匯入？'))return;
+     if(!one&&(stamps.length||screenshotData19||vectorOnly21)&&!confirm('整幅辨認會取代現有設計，確定繼續？'))return;
+     saveTraceUndo21();if(!one){stamps.splice(0);vectorOnly21=true;screenshotData19='';refImageData='';importedKinds19.clear();$('known19').querySelectorAll('input').forEach(e=>e.checked=false);guides=false;$('guideButton').textContent='顯示輔助線';}
+     const kept=parts.slice(0,one?1:28);for(const p of kept)addVector21(p,N,one);
+     activeStamp=one?stamps.length-1:-1;cancelStamp();cropModal19.hidden=true;cropImage19=null;traceIntent21='';
+     $('traceStatus21').textContent='已轉換 '+kept.length+' 個可編輯向量物件。'+(parts.length>kept.length?'另有 '+(parts.length-kept.length)+' 個小物件未匯入，可用單一紋樣擷取補充。':'')+' 點選物件可編輯或自行標記紋樣類別。';
+     render();
+   }catch(e){$('traceStatus21').textContent='未能轉換線稿，請重試。';alert('未能轉換，請重試。');}
+ };
+ const traceCSS21=document.createElement('style');traceCSS21.textContent='#traceWhole21,#traceOne21,#traceUndo21,#traceGo21{min-height:44px}#traceStatus21{color:#234b43}#traceKind21{width:100%;min-height:44px}';document.head.append(traceCSS21);
+ // In a normal full canvas, show the actual count to distinguish this release from cached copies.
+ $('motifs').previousElementSibling.textContent='先選設計主題，再從 '+$('motifs').querySelectorAll('button').length+' 款紋樣選擇。點擊畫布放置，至少使用三款不同紋樣。';
+ document.title='小小古建築師｜16款紋樣・手繪辨認 V21';
+ const version21=document.createElement('span');version21.textContent='｜V21・16款紋樣';document.querySelector('header p').after(version21);
 
  render();
 })();
