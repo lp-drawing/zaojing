@@ -217,7 +217,7 @@ function updateRotation2(){ const s=stamps[activeStamp], m=s&&motifData[s.k], md
  updateCultureCards(); const p=document.querySelectorAll('#principles input:checked').length; const cu=themeValue6()&&cultureLines().length>=2&&cultureLines().length===presentIds.length; if($('status')) $('status').textContent='自查：'+(new Set(layers.map(l=>l.type)).size>=2?'✓':'○')+' 兩種形狀　'+(layers.length>=3?'✓':'○')+' 三層　'+(used.length>=2?'✓':'○')+' 兩款紋樣　'+(p>=2?'✓':'○')+' 兩種原理　'+(cu?'✓':'○')+' 兩款紋樣解說'; }
  updateStatus=updateStatus2; updateRotation=updateRotation2;
  const oldChoose2=chooseMotif; chooseMotif=function(i){ oldChoose2(i); if($('motifInfo')) $('motifInfo').textContent=motifData[i].description+'　點擊構圖區放置；可用「四邊重複」或「圓環放射」快速排列。'; };
- function render2(){ board.replaceChildren(); el('rect',{width:600,height:600,fill:'white'},board); if(refImageData) el('image',{x:0,y:0,width:600,height:600,href:refImageData,opacity:refOpacity,'data-ref':'1','pointer-events':'none',preserveAspectRatio:'xMidYMid meet'},board); if(guides){ el('rect',{x:36,y:36,width:528,height:528,fill:'none',stroke:'#c3c7bd','stroke-dasharray':'5 5','data-guide':'1'},board); el('path',{d:'M36 300H564M300 36V564M36 36L564 564M564 36L36 564',stroke:'#d3d6ce','stroke-dasharray':'6 6',fill:'none','data-guide':'1'},board);} const fs=frameScale2(); layers.forEach((l,i)=>{ const g=el('g',{transform:'translate(300 300) rotate('+(l.angle||0)+')'},board),r=l.size*1.45*fs; shape(g,l,r,colors[i]); shape(g,l,Math.max(3,r-6),colors[i]); }); if(guides) el('circle',{cx:300,cy:300,r:3,fill:'#777','data-guide':'1'},board); stamps.forEach((s,i)=>{ const md=mode(s); if(md==='edge' && motifData[s.k].tile && squareFrames().length){ const ed=edgeLayout2(s); if(ed){ for(let j=0;j<4;j++) drawStamp2(s,i,'translate(300 300) rotate('+(ed.f.a+j*90)+') translate(0 '+(-ed.R)+')',ed.w,ed.h,ed.n,[0,1,1]); return; } }
+ function render2(){ board.replaceChildren(); el('rect',{width:600,height:600,fill:'white'},board); if(refImageData) el('image',{x:0,y:0,width:600,height:600,href:refImageData,opacity:refOpacity,'data-ref':'1','pointer-events':'none',preserveAspectRatio:'xMidYMid meet'},board); if(guides){ el('rect',{x:36,y:36,width:528,height:528,fill:'none',stroke:'#c3c7bd','stroke-dasharray':'5 5','data-guide':'1'},board); el('path',{d:'M36 300H564M300 36V564M36 36L564 564M564 36L36 564',stroke:'#d3d6ce','stroke-dasharray':'6 6',fill:'none','data-guide':'1'},board);} const fs=frameScale2(); layers.forEach((l,i)=>{ const g=el('g',{transform:'translate(300 300) rotate('+(l.angle||0)+')'},board),r=l.size*1.45*fs; shape(g,l,r,colors[i]); shape(g,l,Math.max(3,r-6),colors[i]); }); if(guides) el('circle',{cx:300,cy:300,r:3,fill:'#777','data-guide':'1'},board); stamps.forEach((s,i)=>{ const md=mode(s); if(md==='edge' && motifData[s.k].tile && squareFrames().length){ const ed=edgeLayout2(s); if(ed){ for(let j=0;j<4;j++){drawStamp2(s,i,'translate(300 300) rotate('+(ed.f.a+j*90)+') translate(0 '+(-ed.R)+')',ed.w,ed.h,ed.n,[0,1,1]);if(ed.corner)drawEdgeCorner20(s,i,ed,j);} return; } }
  if(md==='ring' && circleFrames().length){ const rg=ringLayout2(s); if(rg){ const d=dim2(s); for(let j=0;j<rg.n;j++){ const ang=norm((rg.f.a||0)+j*360/rg.n); drawStamp2(s,i,'translate(300 300) rotate('+ang+') translate(0 '+(-rg.R)+') rotate('+(s.angle||0)+')',rg.w,rg.h,motifData[s.k].tile?1:repeats(s),[0,1,1]); } return; } }
  fitSingle2(s); const d=dim2(s); copies2(s).forEach(c=>drawStamp2(s,i,'translate(300 300) rotate('+c[0]+') scale('+c[1]+' '+c[2]+') translate(-300 -300) translate('+s.x+' '+s.y+') rotate('+(s.angle||0)+')',d.w,d.h,repeats(s),c)); }); const types=new Set(layers.map(l=>l.type)).size; const descending=layers.every((l,i)=>!i||l.size<layers[i-1].size); if($('feedback')) $('feedback').textContent=types+' 種形狀・'+layers.length+' 層結構'+(types<2?'｜請至少使用兩種形狀。':!descending?'｜請檢查由外向內的大小次序。':'｜檢查裝飾空間及框架是否交叉。'); updateStatus2(); }
  render=render2;
@@ -1263,6 +1263,45 @@ progressObs8();
  savePNG=async function(){if(exportBusy19||step7!=='motifs'||!themeValue6()||kinds19().length<3||!identityReady19())return;exportBusy19=true;refreshSimple19();let url;try{const copy=board.cloneNode(true);copy.querySelectorAll('[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width','600');copy.setAttribute('height','600');url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));const im=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});const out=document.createElement('canvas');out.width=1200;out.height=1330;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1200,1330);c.drawImage(im,0,0,1200,1200);c.fillStyle='#234b43';c.font='bold 32px sans-serif';const label=$('class19').value.trim()+'　'+$('table19').value.trim()+'號枱';c.fillText('班別：'+$('class19').value.trim()+'　枱號：'+$('table19').value.trim(),40,1252,1120);c.font='26px sans-serif';c.fillText('設計主題：'+themeValue6(),40,1296,1120);downloadData('藻井_'+label.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_任務四.png',out.toDataURL('image/png'));}catch(e){alert('未能輸出 PNG，請截圖繳交。');}finally{if(url)URL.revokeObjectURL(url);exportBusy19=false;refreshSimple19();}};
  export3button.onclick=()=>savePNG();
  // Keep the task 03/04 canvas on the right, but no legacy report or progress controls.
+ refreshSimple19();
+
+ // V20: automatic corner cells for full four-side borders; 16 motifs.
+ function drawEdgeCorner20(s,i,ed,j){
+   const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+ed.R+' '+(-ed.R)+')',class:'stamp7'},board);
+   const art=el('g',{transform:'translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/40)+')',fill:'none',stroke:'#263f37','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'},g);
+   if(m.name==='卷草紋')art.innerHTML='<path d="M0 23Q24 23 20.4 40 M14 23Q9 8 26 9Q33 20 14 23Z"/>';
+   else if(m.name==='忍冬紋')art.innerHTML='<path d="M0 30Q12 30 12 40 M8 30Q1 12 13 9Q27 10 18 21Q11 19 8 30"/>';
+   else if(m.name==='水波紋')art.innerHTML='<path d="M0 13Q32.4 13 32.4 40 M0 27Q15.6 27 15.6 40"/>';
+   else art.innerHTML=m.tile;
+   el('rect',{x:-h/2,y:-h/2,width:h,height:h,fill:'transparent','data-index':i,'data-hit':'true','data-rot':0,'data-fx':1,'data-fy':1,style:'cursor:grab'},g);
+   if(i===activeStamp)el('rect',{x:-h/2-1,y:-h/2-1,width:h+2,height:h+2,fill:'none',stroke:'#a37c40','stroke-width':1.2,'stroke-dasharray':'4 3','pointer-events':'none','data-selection':'true'},g);
+ }
+ const previousEdge20=edgeLayout2;
+ edgeLayout2=function(s){
+   const old=previousEdge20(s);if(!old||coverage(s)<100)return old;
+   const {f,R,inset}=old,preferred=Math.max(1,motifData[s.k].unit*scaleOf(s)/100);
+   const n=clamp(Math.round((2*R)/preferred-40/48),1,48);
+   const w=2*R/(1+40/(48*n)),h=w/n*40/48;
+   return {f,R,w,h,n,inset,corner:true};
+ };
+ const extra20=[
+  {name:'蓮蓬紋',art:'<path d="M-30 -16Q-39 -38 0 -42Q39 -38 30 -16Q19 9 7 16L7 45H-7V16Q-19 9 -30 -16Z M-30 -16Q0 0 30 -16 M-22 1Q0 19 22 1"/><ellipse cx="0" cy="-23" rx="30" ry="14"/><circle cx="-15" cy="-24" r="4"/><circle cx="0" cy="-30" r="4"/><circle cx="15" cy="-24" r="4"/><circle cx="0" cy="-18" r="4"/>',meaning:'蓮蓬是蓮的果實，藉水生植物呼應以水制火的祈願。',use:'避火祈安；井心、四角。'},
+  {name:'水波紋',unit:36,tile:'<path d="M0 13Q12 0 24 13T48 13 M0 27Q12 14 24 27T48 27"/>',meaning:'以連續波浪表現水的流動，可呼應藻井的避火祈願。',use:'以水制火；環帶、外框。'},
+  {name:'魚紋',art:'<path d="M-44 0Q-12 -38 22 0L43 -22V22L22 0Q-12 38 -44 0Z M-22 -18Q-9 0 -22 18 M-5 -13Q5 0 -5 13 M8 -10Q17 0 8 10"/><circle cx="-31" cy="-4" r="3"/>',meaning:'魚與「餘」諧音，常寄託富足有餘的祝願，也能表現水中生物。',use:'祥瑞祝願；四角、環帶。'},
+  {name:'蝙蝠紋',art:'<path d="M0 -6Q-5 -17 -10 -12L-16 -25L-17 -10Q-31 -25 -48 -25Q-39 -8 -43 6Q-28 2 -22 20Q-10 10 0 34Q10 10 22 20Q28 2 43 6Q39 -8 48 -25Q31 -25 17 -10L16 -25L10 -12Q5 -17 0 -6Z M0 0V24 M-5 3Q-24 -7 -35 -15 M5 3Q24 -7 35 -15"/>',meaning:'蝠與「福」諧音，常用來表達福氣與吉祥。',use:'祥瑞祝願；四角、對稱排列。'}
+ ];
+ for(const m of extra20){
+   const i=motifData.length;m.description=m.meaning+' '+m.use;m.src=motifPreview(m);
+   motifData.push(m);meanings.push(m.meaning);knowledge6.push([m.name,m.meaning,m.use]);
+   const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src=m.src;img.alt='';b.append(img,document.createTextNode(m.name));b.onclick=()=>chooseMotif(i);$('motifs').append(b);
+   const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.onchange=()=>{if(check.checked)importedKinds19.add(i);else importedKinds19.delete(i);refreshSimple19();};label.append(check,document.createTextNode(m.name));$('known19').append(label);
+ }
+ $('motifs').previousElementSibling.textContent='先選設計主題，再從 16 款紋樣選擇，點擊畫布放置。至少使用三款不同紋樣。';
+ resume19.querySelector('summary').textContent='已有手繪作品或截圖？載入底圖';
+ resume19.querySelector('p').textContent='拍攝手繪藻井或選擇已有截圖，裁出正方形作品後，可在底圖上繼續加入紋樣。底圖的原有線條不能逐一編輯。';
+ $('import19').textContent='載入手繪照片／截圖';
+ const previousRotate20=updateRotation2;
+ updateRotation2=function(){previousRotate20();const s=stamps[activeStamp];if(s&&mode(s)==='edge'&&coverage(s)===100){$('repeatHelp').textContent='四邊及四角自動接合；100% 為完整外框，降低覆蓋率則保留四角空間。';}};
  refreshSimple19();
 
  render();
