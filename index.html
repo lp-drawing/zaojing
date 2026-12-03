@@ -1482,26 +1482,26 @@ progressObs8();
  multi23.onclick=()=>{const prev=activeStamp;cancelStamp();activeStamp=-1;groupMode22='select';groupSelection22=new Set(prev>=0?[prev]:[]);render();};
  $('confirmGroup22').onclick=()=>copyGroup23(new Set(groupSelection22));
  const css23=document.createElement('style');css23.textContent='#group22 .bar{gap:6px}#group22 button{min-height:44px}#multiGroup23{border-color:#8b9b90}';document.head.append(css23);
- version22.textContent='｜V26・12款紋樣';document.title='小小古建築師｜V26 快速構圖';
+ version22.textContent='｜V27・12款紋樣';document.title='小小古建築師｜V27 套疊與層疊';
  groupStatus22();
 
  // V26: classroom fast path. Keep original editable features and hidden motif definitions intact.
  const presets26=[
-  {id:'squarecircle',name:'外方內圓',nested:[['square',178,0],['circle',115,0],['circle',48,0]],layered:[['square',178,0],['circle',139,0],['circle',90,0],['circle',42,0]]},
-  {id:'diamond',name:'方菱構圖',nested:[['square',178,0],['diamond',145,0],['circle',52,0]],layered:[['square',178,0],['diamond',150,0],['diamond',105,0],['circle',43,0]]},
-  {id:'octagon',name:'八角天穹',nested:[['square',178,0],['oct',133,0],['circle',52,0]],layered:[['square',178,0],['oct',145,0],['oct',93,0],['circle',40,0]]},
-  {id:'round',name:'圓形花境',nested:[['circle',178,0],['circle',113,0],['circle',47,0]],layered:[['circle',178,0],['circle',135,0],['circle',90,0],['circle',42,0]]}
+  {id:'squarecircle',name:'外方內圓',nested:[['square',178,0],['circle',112,0],['square',49,0],['circle',25,0]],layered:[['square',178,0],['circle',139,0],['circle',90,0],['circle',42,0]]},
+  {id:'diamond',name:'方菱構圖',nested:[['square',178,0],['diamond',143,0],['square',65,0],['circle',29,0]],layered:[['square',178,0],['diamond',150,0],['diamond',105,0],['circle',43,0]]},
+  {id:'octagon',name:'八角天穹',nested:[['square',178,0],['oct',132,0],['diamond',79,0],['circle',30,0]],layered:[['square',178,0],['oct',145,0],['oct',93,0],['circle',40,0]]},
+  {id:'round',name:'圓形花境',nested:[['circle',178,0],['oct',123,0],['circle',77,0],['diamond',39,0]],layered:[['circle',178,0],['circle',135,0],['circle',90,0],['circle',42,0]]}
  ];
  let preset26='',method26='';
- const selector26=document.createElement('div');selector26.id='selector26';selector26.innerHTML='<h3>1. 選擇構圖款式</h3><div id="presetGrid26"></div><h3>2. 選擇排列方式</h3><div id="methodGrid26"><button type="button" data-method="nested"><strong>套疊</strong><span>3 層框架，由外至內套合</span></button><button type="button" data-method="layered"><strong>層疊</strong><span>4 層框架，重複形狀、增加層次</span></button></div><p id="presetStatus26" class="small" aria-live="polite"></p>';geometry7.querySelector('p').after(selector26);
+ const selector26=document.createElement('div');selector26.id='selector26';selector26.innerHTML='<h3>1. 選擇構圖款式</h3><div id="presetGrid26"></div><h3>2. 選擇排列方式</h3><div id="methodGrid26"><button type="button" data-method="nested"><strong>套疊</strong><span>不同形狀交替，由外至內套合</span></button><button type="button" data-method="layered"><strong>層疊</strong><span>同類形狀重複，由大至小排列</span></button></div><p id="presetStatus26" class="small" aria-live="polite"></p>';geometry7.querySelector('p').after(selector26);
  geometry7.querySelector('h2').textContent='任務三｜選擇幾何構圖';
  geometry7.querySelector('p').textContent='選一款構圖，再選套疊或層疊，系統自動建立框架。';
  $('navDesign').textContent='03 選擇幾何構圖';go3.textContent='前往任務四：紋樣設計 →';
  geometry7.id='geometry26';$('layers').hidden=true;hint8.hidden=true;geometry7.querySelector('.tools').hidden=true;$('feedback').hidden=true;
  function getLayers26(id,method){const p=presets26.find(x=>x.id===id);return p&&p[method]?p[method].map(([type,size,angle])=>({type,size,angle})):null;}
  function drawPreview26(svg,id,method){svg.replaceChildren();el('rect',{width:600,height:600,fill:'#fff'},svg);getLayers26(id,method||'nested').forEach((l,i)=>{const g=el('g',{transform:'translate(300 300) rotate('+l.angle+')'},svg),rad=l.size*1.45;shape(g,l,rad,colors[i]);shape(g,l,Math.max(3,rad-6),colors[i]);});}
- const cards26=presets26.map(p=>{const b=document.createElement('button');b.type='button';b.dataset.preset=p.id;const svg=el('svg',{viewBox:'0 0 600 600','aria-hidden':'true'},b);const name=document.createElement('strong');name.textContent=p.name;b.append(name);$('presetGrid26').append(b);drawPreview26(svg,p.id,'nested');b.onclick=()=>select26(p.id,method26);return b;});
- const methods26=[...$('methodGrid26').querySelectorAll('button')];methods26.forEach(b=>b.onclick=()=>select26(preset26,b.dataset.method));
+ const cards26=presets26.map(p=>{const b=document.createElement('button');b.type='button';b.dataset.preset=p.id;const svg=el('svg',{viewBox:'0 0 600 600','aria-hidden':'true'},b);const name=document.createElement('strong');name.textContent=p.name;b.append(name);$('presetGrid26').append(b);drawPreview26(svg,p.id,'nested');b.onclick=()=>select26(p.id,method26||'nested');return b;});
+ const methods26=[...$('methodGrid26').querySelectorAll('button')];methods26.forEach(b=>b.onclick=()=>select26(preset26||presets26[0].id,b.dataset.method));
  function sameLayers26(a,b){return !!b&&a.length===b.length&&a.every((v,i)=>v.type===b[i].type&&v.size===b[i].size&&v.angle===b[i].angle);}
  function select26(id,method){
    const proposed=getLayers26(id,method);
@@ -1516,12 +1516,12 @@ progressObs8();
    cards26.forEach(b=>{const selected=b.dataset.preset===preset26;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));drawPreview26(b.querySelector('svg'),b.dataset.preset,method26||'nested');});
    methods26.forEach(b=>{const selected=b.dataset.method===method26;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
    const ready=!!getLayers26(preset26,method26);
-   $('presetStatus26').textContent=ready?'✓ 已選：'+presets26.find(p=>p.id===preset26).name+'｜'+(method26==='nested'?'套疊（3 層）':'層疊（4 層）'):'請選擇構圖款式及排列方式。';
+   $('presetStatus26').textContent=ready?'✓ 已選：'+presets26.find(p=>p.id===preset26).name+'｜'+(method26==='nested'?'套疊（不同形狀交替）':'層疊（同類形狀重複）'):'請選擇構圖款式及排列方式。';
    if(step7==='geometry'){go3.disabled=!ready;go3.title=ready?'前往任務四':'請選擇構圖款式及排列方式';stageTitle7.textContent='構圖預覽';stageHint7.textContent=ready?'已自動建立框架，前往任務四加入紋樣。':'選擇左方構圖及排列方式，這裏會顯示預覽。';$('status').textContent=ready?'已選定 '+layers.length+' 層框架':'尚未完成選擇';}
  }
  const refresh26=refreshSimple19;refreshSimple19=function(){refresh26();if(step7==='motifs'){progress19.textContent='已用紋樣：'+kinds19().length+' 款｜可隨時下載 PNG';export3button.disabled=exportBusy19;}if(step7==='geometry')refreshPreset26();};
  const geometryBefore26=geometryReady19;geometryReady19=function(){return step7==='geometry'?!!getLayers26(preset26,method26):geometryBefore26();};
- go3.onclick=()=>{if(getLayers26(preset26,method26))switchPage('motifs');};
+ go3.onclick=()=>{if(getLayers26(preset26,method26)){const actual=getLayers26(preset26,method26);if(!sameLayers26(layers,actual)){layers.splice(0,layers.length,...actual);buildLayers();render();}switchPage('motifs');}};
  nav3.onclick=()=>{if(step7==='geometry'&&!getLayers26(preset26,method26)){refreshPreset26();return;}if(!getLayers26(preset26,method26)&&step7!=='motifs'&&!stamps.length&&!screenshotData19){switchPage('geometry');return;}const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
  const makeBefore26=makeProject8;makeProject8=function(){const d=makeBefore26();d.preset26={id:preset26,method:method26};return d;};
  const loadBefore26=loadProjectData;loadProjectData=function(obj){
