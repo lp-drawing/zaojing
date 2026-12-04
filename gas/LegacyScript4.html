@@ -1,6 +1,8 @@
 <script>
 (function(){
 'use strict';
+window.zaojingInitStage='LegacyScript4: start';
+try {
 const $=id=>document.getElementById(id), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rad=a=>a*Math.PI/180, norm=a=>((a%360)+360)%360;
 const scaleOf=s=>s.scale??100, repeats=s=>s.repeatCount??3, coverage=s=>s.coverage??100, mode=s=>s.arrangement||'single';
 const labels={single:'單一紋樣',four:'四向旋轉',lr:'左右對稱',tb:'上下對稱',edge:'四邊重複',ring:'圓環放射'};
@@ -205,6 +207,7 @@ showTheme6();
 
 // V7: split composition and motifs; region-aware colouring and reusable palettes.
 let step7='observe';
+ window.zaojingInitStage="V7 geometry";
 const geometry7=$('layers').closest('section'), motifs7=$('motifs').closest('section'), report7=$('group').closest('section'), stage7=board.closest('section');
 const nav3=document.createElement('button');nav3.id='navMotifs7';nav3.textContent='03 紋樣與文化';$('navDesign').textContent='02 幾何構圖';$('navDesign').after(nav3);
 const summary7=document.createElement('section');summary7.id='summary7';summary7.innerHTML='<h2>構圖小結（選做）</h2><p class="small">只完成任務三也可以匯報。選出與實際構圖相符的特色；不需要完成紋樣或文化解說。</p><label for="group2_7">班別／組別</label><input type="text" id="group2_7" maxlength="40" placeholder="例如：2A 第3組"><p>我們的構圖特色（可多選）</p><div class="checks" id="principles2_7"></div><label for="form2_7">構圖方法</label><select id="form2_7"><option value="">請選擇（選做）</option><option>不同幾何形狀由外至內套疊</option><option>大小不同的同類形狀層層排列</option><option>旋轉幾何形狀，形成新的裝飾空間</option><option>以共同中心建立平衡構圖</option></select><label for="effect2_7">視覺效果</label><select id="effect2_7"><option value="">請選擇（選做）</option><option>層次感</option><option>平衡感</option><option>空間感</option><option>節奏感</option><option>突出視覺中心</option></select><label for="note2_7">補充想法（選做）</label><input type="text" id="note2_7" maxlength="100" placeholder="例如：外方內圓，保留四角裝飾空間"><p id="summaryText7" class="small"></p><button class="primary" id="export2_7">下載任務二構圖匯報 PNG</button></section>';
@@ -537,6 +540,7 @@ const css9=document.createElement('style');css9.textContent='#geometryChecks9 p{
 buildLayers();showPhoto(photoIndex);updateGeometry9();
 
 // V10: pre-study release and evidence-based, non-prescriptive composition.
+ window.zaojingInitStage="class release";
 const CLASS_RELEASE17=0; // Manual release: tasks 03–04 are now open.
 let PRESTUDY10=Date.now()<CLASS_RELEASE17; // Scheduled classroom release; Hong Kong/Taipei time.
 const tol10=0.8;
@@ -1131,17 +1135,28 @@ progressObs8();
  }
  const oldChoose19=chooseMotif;chooseMotif=function(i){if(step7==='motifs'&&!themeValue6()){theme6.focus();return;}oldChoose19(i);$('motifInfo').textContent='已選 '+motifData[i].name+'，請點擊畫布放置。';refreshSimple19();};
  const oldRender19=render;render=function(){oldRender19();if(screenshotData19&&step7==='motifs'){const frames=[...board.children].filter(x=>x.tagName.toLowerCase()==='g'&&!x.classList.contains('stamp7'));frames.forEach(x=>x.remove());const image=el('image',{x:0,y:0,width:600,height:600,href:screenshotData19,'data-screenshot19':'1','pointer-events':'none',preserveAspectRatio:'none'},board);board.insertBefore(image,board.firstElementChild.nextSibling);}refreshSimple19();};
+ window.zaojingInitStage="V19 status";
  const oldStatus19=updateStatus2;updateStatus2=function(){oldStatus19();refreshSimple19();};
  const oldPage19=switchPage;switchPage=function(p){if(p==='motifs'&&step7==='geometry'&&!geometryReady19()&&!restoring9)return;const prev=restoring9;if(p==='motifs')restoring9=true;try{oldPage19(p);}finally{restoring9=prev;}refreshSimple19();};
  go3.onclick=()=>{if(geometryReady19())switchPage('motifs');};
  theme6.addEventListener('change',()=>{if(!themeValue6())cancelStamp();refreshSimple19();});$('customTheme6').addEventListener('input',()=>{if(!themeValue6())cancelStamp();refreshSimple19();});
  for(const id of ['class19','table19','names25'])$(id).addEventListener('input',refreshSimple19);
+ window.zaojingSubmission=async function(){
+   if(step7!=='motifs')throw Error('wrong task');
+   let project;try{project=JSON.parse(JSON.stringify(makeProject8()));}catch(e){throw Error('作品進度擷取失敗：'+e.message);}
+   if(project.class22)delete project.class22.names;
+   const clone=board.cloneNode(true);clone.querySelectorAll('[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width','600');clone.setAttribute('height','600');const svg=new XMLSerializer().serializeToString(clone);
+   let png='',url;try{url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});const c=document.createElement('canvas');c.width=c.height=1000;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,1000);ctx.drawImage(img,0,0,1000,1000);png=c.toDataURL('image/png');}catch(_){}finally{if(url)URL.revokeObjectURL(url);}
+   const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+   return {requestId,project,svg,png,meta:{className:$('class19').value,table:$('table19').value,theme:themeValue6(),preset:layers.map(l=>shapeNames2[l.type]||l.type).join(' → '),method:'',motifCount:kinds19().length}};
+  };
  // New export: artwork and short identity only; keep screenshot background in final image.
  savePNG=async function(){if(exportBusy19||step7!=='motifs')return;exportBusy19=true;refreshSimple19();let url;try{const copy=board.cloneNode(true);copy.querySelectorAll('[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width','600');copy.setAttribute('height','600');url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));const im=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});const out=document.createElement('canvas');out.width=1200;const c=out.getContext('2d');c.font='26px sans-serif';const nameLines25=[];let nameLine25='';for(const ch of ''){if(nameLine25&&c.measureText(nameLine25+ch).width>1120){nameLines25.push(nameLine25);nameLine25='';}nameLine25+=ch;}if(nameLine25)nameLines25.push(nameLine25);out.height=1330+nameLines25.length*38;c.fillStyle='#fff';c.fillRect(0,0,1200,out.height);c.drawImage(im,0,0,1200,1200);c.fillStyle='#234b43';c.font='bold 32px sans-serif';const label=[$('class19').value.trim(),$('table19').value.trim()?$('table19').value.trim()+'號枱':''].filter(Boolean).join('_')||'作品';c.fillText('班別：'+$('class19').value.trim()+'　枱號：'+$('table19').value.trim(),40,1252,1120);c.font='26px sans-serif';nameLines25.forEach((line,i)=>c.fillText(line,40,1290+i*38,1120));c.fillText('設計主題：'+themeValue6(),40,1296+nameLines25.length*38,1120);downloadData('藻井_'+label.replace(/[^\w\u4e00-\u9fff]/g,'_')+'_任務四.png',out.toDataURL('image/png'));}catch(e){alert('未能輸出 PNG，請截圖繳交。');}finally{if(url)URL.revokeObjectURL(url);exportBusy19=false;refreshSimple19();}};
  export3button.onclick=()=>savePNG();
  // Keep the task 03/04 canvas on the right, but no legacy report or progress controls.
  refreshSimple19();
 
+ window.zaojingInitStage="V20 motifs";
  // V20: automatic corner cells for full four-side borders; 16 motifs.
  function drawEdgeCorner20(s,i,ed,j){
    const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+ed.R+' '+(-ed.R)+')',class:'stamp7'},board);
@@ -1182,6 +1197,7 @@ progressObs8();
  refreshSimple19();
 
 
+ window.zaojingInitStage="V22 group tools";
  // V22: theme guidance, optional progress files, compact painting tools, repeat a complete arrangement.
  const built22=16,themeMap22={'以水制火／避火祈安':[0,4,10,11,12,13],'祥瑞祝願':[1,9,14,15],'清淨與莊嚴':[0,4,5,7,8],'秩序與和諧':[2,3,6,8,13]};
  const guideTheme22=document.createElement('p');guideTheme22.id='guideTheme22';guideTheme22.className='small';$('motifs').before(guideTheme22);
@@ -1297,6 +1313,7 @@ progressObs8();
  const version22=document.createElement('span');version22.textContent='｜V22・16款紋樣';document.querySelector('header p').after(version22);
  recommendations22();groupStatus22();refreshSimple19();
 
+ window.zaojingInitStage="V23 repeat";
  // V23: a radial count is a creative choice, not a collision veto.
  const lengthBefore23=length9;
  length9=function(v){
@@ -1362,6 +1379,7 @@ progressObs8();
  version22.textContent='｜V27・12款紋樣';document.title='小小古建築師｜V27 套疊與層疊';
  groupStatus22();
 
+ window.zaojingInitStage="V26 presets";
  // V26: classroom fast path. Keep original editable features and hidden motif definitions intact.
  const presets26=[
   {id:'squarecircle',name:'外方內圓',nested:[['square',178,0],['circle',112,0],['square',49,0],['circle',25,0]],layered:[['square',178,0],['circle',139,0],['circle',90,0],['circle',42,0]]},
@@ -1428,6 +1446,7 @@ progressObs8();
  `;document.head.append(css26);
  refreshPreset26();refreshSimple19();
 
+ window.zaojingInitStage="submission bridge";
  const serverBar=document.createElement('div');serverBar.id='serverSubmitBar';serverBar.innerHTML='<button type="button" class="primary" id="serverSubmit">提交至老師（Google Sheets）</button><p id="serverMessage" role="status" aria-live="polite"></p>';export3button.after(serverBar);
  $('serverSubmit').onclick=()=>window.dispatchEvent(new CustomEvent('school-submit'));
  const schoolRefresh=refreshSimple19;refreshSimple19=function(){schoolRefresh();serverBar.hidden=step7!=='motifs';};
@@ -1440,5 +1459,7 @@ progressObs8();
  };refreshSimple19();
 
  render();
+ window.zaojingInitStage='ready';
+} catch(e) { window.zaojingInitError=String(e.name||'Error')+': '+String(e.message||e).slice(0,300)+' ['+window.zaojingInitStage+']'; console.error('Zaojing initialization',e); }
 })();
 </script>
