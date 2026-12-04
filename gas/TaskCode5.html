@@ -166,6 +166,26 @@
  const refresh29=refreshSimple19;refreshSimple19=function(){refresh29();sync29();};
  const css29=document.createElement('style');css29.textContent='.nav{flex-wrap:wrap}.nav button{flex-shrink:0}#practice12 .pre12-card[hidden],#preSave12,#preClass12,#navSave8,#navLoad8{display:none!important}#knowledge6{margin-top:10px}#go4_7:not([hidden]){display:block;margin-top:8px}';document.head.append(css29);
  render();sync29();
+ // R3 cloud bridge: preserve personal and shared design independently.
+ window.zaojingCaptureDraft=function(){
+   return {version:1,page:step7,photo:photoIndex,personal:{kind:'zaojing-personal-prestudy',student:preIdentity14(),page:'observe',layers:preLayers12,observation8:{answers:obsAnswers8.slice(),checked:obsChecked8.slice(),read:readFlags11.slice()},culture:{answers:preAnswers12.slice(),checked:preChecked12.slice()},touched:preTouched12,guides:$('preGuide12').checked},project:makeProject8()};
+ };
+ window.zaojingRestoreDraft=async function(d){
+   if(!d||d.version!==1||!d.personal||!d.project)throw Error('存檔格式不正確');
+   restorePre12(d.personal);
+   const project={...d.project,step8:'geometry'};delete project.paint;
+   loadProjectData(project);
+   // Restore reading flags independently of the general project loader.
+   for(let i=0;i<2;i++)readFlags11[i]=d.personal.observation8?.read?.[i]===true||obsChecked8[i];
+   resume8=false;showPhoto(d.photo===1?1:0);readState11();
+   if(d.project.paint?.base&&d.project.paint?.image){
+     await readPaintImage(d.project.paint.base);setPaintBase();
+     await readPaintImage(d.project.paint.image);paintKey=d.project.paint.key||'';
+   }
+   const prior=restoring9;restoring9=true;try{switchPage(d.page);}finally{restoring9=prior;}
+   if(step7!==d.page)throw Error('未能還原原有任務');
+   sync29();
+ };
  window.zaojingPhotoWarnings=photoWarnings30.slice();
  window.zaojingBuild='V27-GAS R1';
  window.zaojingInitStage='ready';nav3.hidden=false;nav3.textContent='04 紋樣設計';document.documentElement.removeAttribute('data-prestudy10');
