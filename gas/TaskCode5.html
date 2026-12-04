@@ -158,7 +158,7 @@
  $('paintExport').textContent='下載上色成果 PNG';
  personal8.querySelectorAll('p.small').forEach(p=>{if(p.textContent.includes('最終PNG'))p.textContent='PNG 會包含上色作品、個人資料及選色原因。';});
  $('paintExport').onclick=()=>{if(!paintReady){paintMessage('請先載入線稿。');return;}const code=$('studentCode8').value.trim(),name=$('studentName8').value.trim(),reason=colorReasonValue8();const out=document.createElement('canvas');out.width=1200;out.height=reason?1350:1280;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0,1200,1200);c.fillStyle='#234b43';c.font='26px sans-serif';if(reason)c.fillText('選色原因：'+reason,40,1245,1120);c.textAlign='right';c.fillText([code,name].filter(Boolean).join('　'),1160,out.height-30,1120);downloadData(fileStem8()+'_任務五上色.png',out.toDataURL('image/png'));};
- const page29=switchPage;switchPage=function(p){clearTimeout(transition29);page29(p);sync29();};
+ const page29=switchPage;switchPage=function(p){const previous=step7;clearTimeout(transition29);page29(p);sync29();if(previous!==step7)window.dispatchEvent(new Event('zaojing-task-change'));};
  function sync29(){const motif=step7==='motifs',color=step7==='color';nav3.hidden=false;colorNav.hidden=false;go4.hidden=!motif;$('preClass12').hidden=true;navSave8.hidden=true;navLoad8.hidden=true;
   $('colorPage').hidden=!color;practice12.hidden=step7!=='practice';knowledgePanel6.hidden=!motif;
   for(const [b,k] of [[$('navObserve'),'observe'],[preNav12,'practice'],[$('navDesign'),'geometry'],[nav3,'motifs'],[colorNav,'color']]){b.classList.toggle('active',step7===k);b.setAttribute('aria-current',step7===k?'step':'false');}
