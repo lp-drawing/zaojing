@@ -195,6 +195,74 @@
    if(step7!==d.page)throw Error('未能還原原有任務');
    sync29();
  };
+ // R3.3: compact paint workspace and real color submission.
+ const colorRoot33=$('colorPage'),colorControls33=colorRoot33.querySelector('.color-controls'),layout33=colorRoot33.querySelector('.color-layout');
+ const left33=document.createElement('div');left33.className='paintLeft33';surface6.before(left33);left33.append(regionUI7,surface6);
+ const zoomBar33=colorRoot33.querySelector('.zoomBar6');if(zoomBar33){const tip=zoomBar33.nextElementSibling;if(tip?.matches('p.small'))tip.hidden=true;surface6.before(zoomBar33);}
+ const regionTip33=regionUI7.querySelector('p.small');if(regionTip33)regionTip33.textContent='多選封閉區域，再一次填色或清色。';
+ const modes33=$('paintModes'),modeTip33=Array.from(colorControls33.querySelectorAll('p.small')).find(p=>p.textContent.startsWith('填色桶：'));if(modeTip33)modeTip33.hidden=true;
+ modes33.after($('swatches'));
+ personal8.id='personal33';colorControls33.prepend(personal8);
+ const personalTitle33=personal8.querySelector('h3');personalTitle33.textContent='作品資料及選色原因（提交前必填）';
+ personal8.querySelectorAll('p.small').forEach(p=>{if(p.id!=='colorReason8')p.hidden=true;});
+ for(const id of ['studentCode8','studentName8','colorPlan8','colorEffect8'])$(id).required=true;
+ const fields33=document.createElement('div');fields33.className='identity33';
+ for(const id of ['studentCode8','studentName8','colorPlan8','colorEffect8']){const wrapper=document.createElement('div');wrapper.append(personal8.querySelector('label[for="'+id+'"]'),$(id));fields33.append(wrapper);}personalTitle33.after(fields33);
+ const noteLabel33=personal8.querySelector('label[for="colorNote8"]');noteLabel33.textContent='補充原因（自訂配色必填）';
+ $('colorNote8').placeholder='補充選色原因';
+ const localSubmit33=document.createElement('button');localSubmit33.type='button';localSubmit33.className='primary';localSubmit33.textContent='提交個人上色作品';localSubmit33.onclick=()=>window.dispatchEvent(new CustomEvent('school-submit'));$('paintExport').after(localSubmit33);
+ $('paintDraft').hidden=true;$('paintLoadDraft').hidden=true;
+ document.querySelector('footer').hidden=true;
+ const style33=document.createElement('style');style33.textContent=`
+ #colorPage{padding:10px;margin:8px auto}
+ #colorPage .color-layout{grid-template-columns:minmax(0,1fr) minmax(300px,37%);gap:10px;align-items:start}
+ #colorPage .paintLeft33{min-width:0}
+ #colorPage .region-tools7{margin:0 0 5px;padding:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+ #colorPage .region-tools7 p{margin:0;font-size:12px}
+ #colorPage .region-tools7 .bar{margin:0;gap:4px}
+ #colorPage .region-tools7 button{min-height:40px;padding:5px 7px;font-size:13px}
+ #colorPage .zoomBar6{margin:4px 0}
+ #colorPage .color-controls h3{margin:4px 0;font-size:16px}
+ #colorPage .color-controls .bar{margin:5px 0;gap:5px}
+ #colorPage .color-controls #paintModes{margin-bottom:3px}
+ #colorPage #swatches{margin:3px 0 6px}
+ #colorPage #personal33{margin:0 0 8px;padding:7px}
+ #colorPage #personal33 .identity33{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+ #colorPage #personal33 label{margin:3px 0;font-size:12px}
+ #colorPage #personal33 input,#colorPage #personal33 select{width:100%;min-height:36px;padding:5px;font-size:13px}
+ #colorPage #colorReason8{font-size:12px;margin:3px 0}
+ #colorPage #paintExport{margin-right:5px}
+ @media(max-width:800px){#colorPage .color-layout{grid-template-columns:1fr}#colorPage .color-controls{grid-row:1}#colorPage .color-surface canvas{width:100%}}
+ `;document.head.append(style33);
+ function validatePaint33(){
+   if(!paintReady)throw Error('請先載入線稿並完成上色。');
+   for(const id of ['studentCode8','studentName8','colorPlan8','colorEffect8']){
+     if(!$(id).value.trim()){personal8.scrollIntoView({block:'nearest'});$(id).focus();throw Error('請填妥班別學號、姓名、選色方法及效果。');}
+   }
+   if($('colorPlan8').value==='自訂配色方法'&&!$('colorNote8').value.trim()){$('colorNote8').focus();throw Error('自訂配色須填寫補充原因。');}
+ }
+ function paintPNG33(size){
+   const out=document.createElement('canvas');out.width=size;const c=out.getContext('2d'),font=Math.round(size*26/1200),margin=Math.round(size/30),lineH=Math.round(font*1.5);
+   c.font=font+'px sans-serif';const lines=[];let line='';for(const ch of '選色原因：'+colorReasonValue8()){if(line&&c.measureText(line+ch).width>size-margin*2){lines.push(line);line='';}line+=ch;}if(line)lines.push(line);
+   out.height=size+margin*2+lineH*(lines.length+1);c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0,size,size);c.fillStyle='#234b43';c.font=font+'px sans-serif';lines.forEach((v,i)=>c.fillText(v,margin,size+margin+font+i*lineH));c.textAlign='right';c.fillText($('studentCode8').value.trim()+'　'+$('studentName8').value.trim(),size-margin,out.height-margin);
+   return out.toDataURL('image/png');
+ }
+ $('paintExport').onclick=()=>{try{validatePaint33();downloadData(fileStem8()+'_任務五上色.png',paintPNG33(1200));}catch(e){paintMessage(e.message);}};
+ const submitBefore33=window.zaojingSubmission;
+ window.zaojingSubmission=async function(){
+   if(step7!=='color')return submitBefore33();
+   validatePaint33();
+   const project=JSON.parse(JSON.stringify(makeProject8()));delete project.paint;project.submissionTask=5;
+   if(project.class22){delete project.class22.names;delete project.class22.screenshot;}
+   if(project.ref)delete project.ref.image;
+   const code=$('studentCode8').value.trim(),name=$('studentName8').value.trim();
+   let png=paintPNG33(1200);
+   // SVG remains a compatibility field; the authoritative artwork is the color PNG.
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><title>任務五個人上色作品（請閱PNG）</title></svg>';
+   if(JSON.stringify({version:1,project,svg,png}).length>3000000)png=paintPNG33(800);
+   const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+   return {requestId,project,svg,png,meta:{className:(code.match(/^\d+[A-Za-z]+/)||[code])[0],table:'',theme:'任務五｜'+code+' '+name+'｜'+(themeValue6()||'個人上色'),preset:presets26.find(p=>p.id===preset26)?.name||'',method:method26==='nested'?'套疊':method26==='layered'?'層疊':'',motifCount:kinds19().length}};
+ };
  window.zaojingPhotoWarnings=photoWarnings30.slice();
  window.zaojingBuild='V27-GAS R1';
  window.zaojingInitStage='ready';nav3.hidden=false;nav3.textContent='04 紋樣設計';document.documentElement.removeAttribute('data-prestudy10');
