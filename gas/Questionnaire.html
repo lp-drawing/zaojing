@@ -1,1 +1,9 @@
-<div id="schoolBar"><strong>學校帳戶：<span x-text="account"></span></strong><span>按「提交至老師」才會寫入 Google Sheets。</span><button type="button" @click="signOut()" :disabled="busy">登出</button></div>
+<div id="schoolBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;background:#e5eee8;">
+  <strong>學校帳戶：<span x-text="account"></span></strong>
+  <button type="button" id="schoolTopSubmit" @click="send()" :disabled="busy"
+    style="background:#234b43;color:white;padding:12px 20px;border:0;border-radius:8px;font-weight:bold;min-height:44px;">
+    <span x-text="busy ? '處理中…' : '提交至老師（Google Sheets）'"></span>
+  </button>
+  <button type="button" @click="signOut()" :disabled="busy">登出</button>
+  <p id="schoolTopMessage" role="status" aria-live="polite" style="width:100%;margin:0;color:#234b43;overflow-wrap:anywhere;">請在任務四完成設計後按提交。</p>
+</div>
