@@ -1,22 +1,24 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={corePlugins:{preflight:false},important:'#authShell'};</script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script><?!= include_('LegacyHead'); ?><style>[x-cloak]{display:none!important}#schoolBar{padding:10px 16px;background:#e5eee8;display:flex;flex-wrap:wrap;align-items:center;gap:10px}#serverSubmitBar{margin:8px 0}#serverMessage{overflow-wrap:anywhere}</style></head><body><div id="zaojingBuildStatus" role="status" aria-live="polite" style="padding:7px 14px;background:#e5eee8;color:#234b43;font:13px system-ui,sans-serif;overflow-wrap:anywhere">V27-GAS R1｜正在檢查程式載入</div><div id="authShell" x-data="schoolApp()" @school-submit.window="send()"><?!= include_('LoginForm'); ?><div x-show="screen==='workspace'" x-cloak><?!= include_('Questionnaire'); ?><?!= include_('LegacyMarkup'); ?></div><div x-show="screen==='signedOut'" x-cloak class="p-6"><h2>已登出</h2><a href="<?= appUrl ?>" target="_top">重新開啟網站登入</a></div></div><script>
+(function(){
+ var errors=[];
+ window.addEventListener('error',function(e){if(e.message)errors.push(String(e.message)+' @ '+e.lineno+':'+e.colno);});
+ function report(){
+ var status=document.getElementById('zaojingBuildStatus');if(!status)return;
+ var scripts=Array.from(document.scripts);
+ var legacy=scripts.find(function(s){return s.textContent.indexOf("window.zaojingInitStage='LegacyScript4: start'")===s.textContent.indexOf("window.zaojingInitStage=")&&s.textContent.indexOf("window.zaojingInitStage='LegacyScript4: start'")>=0&&s.textContent.indexOf('var errors=[]')<0&&s.textContent.indexOf('const scripts=Array.from(document.scripts)')<0;});
+ var len=legacy?legacy.textContent.length:0;
+ var warnings=window.zaojingPhotoWarnings||[];
+ var ready=window.zaojingBuild==='V27-GAS R1'&&window.zaojingInitStage==='ready';
+ status.textContent=ready?'V27-GAS R1 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R1 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 196679 | script 數量 '+scripts.length;
+ status.style.background=ready&&!warnings.length?'#e5eee8':'#fce8e6';
+ }
+ window.addEventListener('load',report);
+ document.addEventListener('DOMContentLoaded',report);
+ setTimeout(report,1500);setTimeout(report,5000);
+ window.zaojingReport=report;
+})();
 window.zaojingNavUnavailable=function(){
  const message='設計程式未完成載入。診斷：'+(window.zaojingInitError||window.zaojingScriptError||window.zaojingInitStage||'未執行 LegacyScript4')+'。請通知老師。';
  const status=document.getElementById('schoolTopMessage');if(status)status.textContent=message;else alert(message);
 };
-</script><?!= include_('Client'); ?><?!= include_('LegacyScript1'); ?><?!= include_('LegacyScript2'); ?><?!= include_('LegacyScript3'); ?><?!= include_('PhotoLongfu'); ?><?!= include_('PhotoOverviewA'); ?><?!= include_('PhotoOverviewB'); ?><?!= include_('LegacyScript4'); ?><script>
-(function(){
- const status=document.getElementById('zaojingBuildStatus');
- if(!status)return;
- const scripts=Array.from(document.scripts);
- const legacy=scripts.find(s=>s.textContent.includes("window.zaojingInitStage='LegacyScript4: start'")&&!s.textContent.includes('const scripts=Array.from(document.scripts)'));
- const length=legacy?legacy.textContent.length:0;
- if(window.zaojingBuild==='V27-GAS R1'&&window.zaojingInitStage==='ready'){
-   const warnings=window.zaojingPhotoWarnings||[];
-   status.textContent='V27-GAS R1｜五項任務已載入'+(warnings.length?'｜'+warnings.join('；'):'｜建築照片資料完整');
-   if(warnings.length)status.style.background='#fff1df';
- }else{
-   status.style.background='#fce8e6';status.style.color='#a43129';
-   status.textContent='V27-GAS R1｜載入失敗：'+(window.zaojingInitError||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+'｜功能程式長度：'+length;
- }
-})();
-</script></body></html>
+</script><?!= include_('Client'); ?><?!= include_('LegacyScript1'); ?><?!= include_('LegacyScript2'); ?><?!= include_('LegacyScript3'); ?><?!= include_('PhotoLongfu'); ?><?!= include_('PhotoOverviewA'); ?><?!= include_('PhotoOverviewB'); ?><?!= include_('LegacyScript4'); ?><script>if(typeof window.zaojingReport==='function')window.zaojingReport();</script></body></html>
