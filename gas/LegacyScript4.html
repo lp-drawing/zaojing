@@ -209,7 +209,7 @@ showTheme6();
 let step7='observe';
  window.zaojingInitStage="V7 geometry";
 const geometry7=$('layers').closest('section'), motifs7=$('motifs').closest('section'), report7=$('group').closest('section'), stage7=board.closest('section');
-const nav3=document.createElement('button');nav3.id='navMotifs7';nav3.textContent='03 紋樣與文化';$('navDesign').textContent='02 幾何構圖';$('navDesign').after(nav3);
+const nav3=$('navMotifs7')||document.createElement('button');nav3.id='navMotifs7';nav3.type='button';nav3.textContent='04 紋樣設計';nav3.hidden=false;$('navDesign').after(nav3);
 const summary7=document.createElement('section');summary7.id='summary7';summary7.innerHTML='<h2>構圖小結（選做）</h2><p class="small">只完成任務三也可以匯報。選出與實際構圖相符的特色；不需要完成紋樣或文化解說。</p><label for="group2_7">班別／組別</label><input type="text" id="group2_7" maxlength="40" placeholder="例如：2A 第3組"><p>我們的構圖特色（可多選）</p><div class="checks" id="principles2_7"></div><label for="form2_7">構圖方法</label><select id="form2_7"><option value="">請選擇（選做）</option><option>不同幾何形狀由外至內套疊</option><option>大小不同的同類形狀層層排列</option><option>旋轉幾何形狀，形成新的裝飾空間</option><option>以共同中心建立平衡構圖</option></select><label for="effect2_7">視覺效果</label><select id="effect2_7"><option value="">請選擇（選做）</option><option>層次感</option><option>平衡感</option><option>空間感</option><option>節奏感</option><option>突出視覺中心</option></select><label for="note2_7">補充想法（選做）</label><input type="text" id="note2_7" maxlength="100" placeholder="例如：外方內圓，保留四角裝飾空間"><p id="summaryText7" class="small"></p><button class="primary" id="export2_7">下載任務二構圖匯報 PNG</button></section>';
 geometry7.after(summary7);
 for(const v of ['對稱','重複','放射','層疊']){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=v;l.append(c,document.createTextNode(v));$('principles2_7').append(l);}
@@ -542,7 +542,7 @@ buildLayers();showPhoto(photoIndex);updateGeometry9();
 // V10: pre-study release and evidence-based, non-prescriptive composition.
  window.zaojingInitStage="class release";
 const CLASS_RELEASE17=0; // Manual release: tasks 03–04 are now open.
-let PRESTUDY10=Date.now()<CLASS_RELEASE17; // Scheduled classroom release; Hong Kong/Taipei time.
+let PRESTUDY10=false; // Scheduled classroom release; Hong Kong/Taipei time.
 const tol10=0.8;
 function inside10(p,v){return v.every(([x,y],i)=>{const [X,Y]=v[(i+1)%v.length];return ((X-x)*(p[1]-y)-(Y-y)*(p[0]-x))/Math.hypot(X-x,Y-y)>=-tol10;});}
 function signed10(p,v){return Math.min(...v.map(([x,y],i)=>{const [X,Y]=v[(i+1)%v.length];return ((X-x)*(p[1]-y)-(Y-y)*(p[0]-x))/Math.hypot(X-x,Y-y);}));}
@@ -907,8 +907,8 @@ practice12.innerHTML=`<div class="obshead"><h2>任務二｜個人構圖初探</h
 <div class="pre12-board"><h3>個人構圖試排區</h3><svg xmlns="http://www.w3.org/2000/svg" id="preBoard12" viewBox="0 0 600 600" aria-label="個人藻井構圖畫布"></svg><label class="pre12-guide"><input id="preGuide12" type="checkbox" checked> 顯示輔助線</label><p class="small">調整圖形，留意外框、井心及可加入紋樣的區域。</p></div></div>`;
 $('observe').after(practice12);
 const preStyle12=document.createElement('style');preStyle12.textContent=`#practice12{max-width:1450px}#practice12 .pre12-grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.1fr);gap:16px;align-items:start}#practice12 .pre12-card,#practice12 .pre12-board{background:#f8f6ef;border:1px solid #d8d4c9;border-radius:10px;padding:14px;margin:10px 0}#practice12 h3{font-size:18px;margin:0 0 8px}#practice12 .pre14-identity{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:10px 0}#practice12 .pre14-identity label{display:flex;flex-direction:column;gap:4px;min-width:0;font-weight:600;font-size:14px}#practice12 .pre14-identity input{width:100%;min-width:0;border:1px solid #b6c7bf;border-radius:7px;padding:9px;font-size:16px;color:#203c36;background:#fff}@media(max-width:480px){#practice12 .pre14-identity{grid-template-columns:1fr 1fr}#practice12 .pre14-identity label:first-child{grid-column:1/-1}}#practice12 .pre12-culture{display:flex;gap:12px;align-items:center}#practice12 .pre12-culture svg{width:105px;flex:none}#practice12 .pre12-culture p{font-size:15px;line-height:1.65}#practice12 .pre12-board{position:sticky;top:68px;background:white}#preBoard12{width:100%;height:auto;display:block;border:1px solid #c6c8c0;background:white;max-height:69vh}#practice12 .pre12-row{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;border-top:1px solid #ddd;padding:9px 0}#practice12 .pre12-row select,#practice12 .pre12-row input{width:100%;min-height:38px}#practice12 .pre12-row label{font-size:14px}#practice12 .pre12-guide{display:flex;gap:7px;align-items:center;margin-top:10px}#practice12 .obs-choice8{cursor:pointer}#practice12 .pre12-card button{min-height:44px}@media(max-width:850px){#practice12 .pre12-grid{display:flex;flex-direction:column}#practice12 .pre12-grid>div{width:100%}#practice12 .pre12-board{position:static;order:-1}#preBoard12{max-height:48vh}}html[data-prestudy10="true"] #navDesign,html[data-prestudy10="true"] #saveSection10{display:none!important}.nav{flex-wrap:wrap}`;document.head.append(preStyle12);
-const preNav12=document.createElement('button');preNav12.id='preNav12';preNav12.textContent='02 個人構圖初探';$('navObserve').after(preNav12);
-$('navObserve').textContent='01 個人觀察與概括';$('navDesign').textContent='03 合作幾何構圖';nav3.textContent='04 紋樣與文化';colorNav.textContent='05 個人上色';
+const preNav12=$('preNav12')||document.createElement('button');preNav12.id='preNav12';preNav12.type='button';preNav12.textContent='02 個人構圖初探';$('navObserve').after(preNav12);
+$('navObserve').textContent='01 個人觀察與概括';$('navDesign').textContent='03 合作幾何構圖';nav3.textContent='04 紋樣設計';colorNav.textContent='05 個人上色';
 $('observe').querySelector('h2').textContent='任務一｜個人觀察與概括';
 for(const e of questionBlock11.querySelectorAll('p,span,h3')){if(e.textContent.includes('每位組員'))e.textContent='請獨立觀察，找出幾何形狀、視覺中心及結構層次。';if(e.textContent==='建築觀察員')e.textContent='個人觀察';}
 nextObs8.textContent='完成觀察，前往任務二：個人構圖初探 →';nextObs8.onclick=()=>switchPage('practice');
@@ -967,7 +967,7 @@ progressObs8();
  nav3.onclick=()=>{const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
  // V17: keep tasks 03–04 closed until the scheduled local release.
  function applyClassRelease17(){
-   PRESTUDY10=Date.now()<CLASS_RELEASE17;
+   PRESTUDY10=false;
    if(PRESTUDY10)document.documentElement.dataset.prestudy10='true';
    else delete document.documentElement.dataset.prestudy10;
    $('navDesign').hidden=PRESTUDY10;nav3.hidden=PRESTUDY10;
@@ -1417,7 +1417,7 @@ progressObs8();
  const refresh26=refreshSimple19;refreshSimple19=function(){refresh26();if(step7==='motifs'){progress19.textContent='已用紋樣：'+kinds19().length+' 款｜可隨時下載 PNG';export3button.disabled=exportBusy19;}if(step7==='geometry')refreshPreset26();};
  const geometryBefore26=geometryReady19;geometryReady19=function(){return step7==='geometry'?!!getLayers26(preset26,method26):geometryBefore26();};
  go3.onclick=()=>{if(getLayers26(preset26,method26)){const actual=getLayers26(preset26,method26);if(!sameLayers26(layers,actual)){layers.splice(0,layers.length,...actual);buildLayers();render();}switchPage('motifs');}};
- nav3.onclick=()=>{if(step7==='geometry'&&!getLayers26(preset26,method26)){refreshPreset26();return;}if(!getLayers26(preset26,method26)&&step7!=='motifs'&&!stamps.length&&!screenshotData19){switchPage('geometry');return;}const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
+ nav3.onclick=()=>{if(!getLayers26(preset26,method26)&&step7!=='motifs'&&!stamps.length&&!screenshotData19){switchPage('geometry');refreshPreset26();$('presetStatus26').textContent='請先選擇任務 03 的構圖款式及排列方式，再進入任務 04。';return;}const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
  const makeBefore26=makeProject8;makeProject8=function(){const d=makeBefore26();d.preset26={id:preset26,method:method26};return d;};
  const loadBefore26=loadProjectData;loadProjectData=function(obj){
    if(obj?.kind==='zaojing-personal-prestudy'||PRESTUDY10)return loadBefore26(obj);
@@ -1459,7 +1459,7 @@ progressObs8();
  };refreshSimple19();
 
  render();
- window.zaojingInitStage='ready';
+ window.zaojingInitStage='ready';nav3.hidden=false;nav3.textContent='04 紋樣設計';document.documentElement.removeAttribute('data-prestudy10');
 } catch(e) { window.zaojingInitError=String(e.name||'Error')+': '+String(e.message||e).slice(0,300)+' ['+window.zaojingInitStage+']'; console.error('Zaojing initialization',e); }
 })();
 </script>
