@@ -1,4 +1,21 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={corePlugins:{preflight:false},important:'#authShell'};</script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script><?!= include_('LegacyHead'); ?><style>[x-cloak]{display:none!important}#schoolBar{padding:10px 16px;background:#e5eee8;display:flex;flex-wrap:wrap;align-items:center;gap:10px}#serverSubmitBar{margin:8px 0}#serverMessage{overflow-wrap:anywhere}</style></head><body><div id="zaojingBuildStatus" role="status" aria-live="polite" style="padding:7px 14px;background:#e5eee8;color:#234b43;font:13px system-ui,sans-serif;overflow-wrap:anywhere">V27-GAS R3.1｜正在檢查程式載入</div><div id="authShell" x-data="schoolApp()" @school-submit.window="send()" @zaojing-task-change.window="saveCloud(false)"><?!= include_('LoginForm'); ?><div x-show="screen==='workspace'" x-cloak><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#e5eee8;color:#234b43"><span id="draftStatus" role="status" aria-live="polite" style="flex:1">等待登入</span><button type="button" @click="saveCloud(true)" :disabled="!draftReady||draftBusy||draftConflict" style="padding:8px 14px;border:1px solid #28695b;border-radius:6px;background:white;color:#234b43">立即儲存</button></div><div x-show="draftReady" :inert="!draftReady"><?!= include_('Questionnaire'); ?><?!= include_('LegacyMarkup'); ?></div></div><div x-show="screen==='signedOut'" x-cloak class="p-6"><h2>已登出</h2><a href="<?= appUrl ?>" target="_top">重新開啟網站登入</a></div></div><script>
+<!DOCTYPE html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={corePlugins:{preflight:false},important:'#authShell'};</script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script><?!= include_('LegacyHead'); ?><style>
+#authShell .nav .navnote{display:none!important}
+#authShell header.zaojingCompact{padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+#authShell header.zaojingCompact h1{font-size:23px;line-height:1.25}
+#authShell header.zaojingCompact p{font-size:12px;margin:2px 0 0}
+#authShell #schoolBar.compactSchool{background:transparent!important;color:#fff;padding:0!important;gap:6px 12px;justify-content:flex-end;font-size:13px;margin:0}
+#authShell #schoolBar.compactSchool strong{font-weight:500}
+#authShell #schoolBar.compactSchool #draftStatus{color:#e5eee8;font-size:12px;overflow-wrap:anywhere;max-width:300px}
+#authShell #schoolBar.compactSchool button{min-height:36px;padding:5px 10px;background:transparent;color:#fff;border:1px solid #a4c2b6}
+#authShell #schoolBar.compactSchool button:hover{background:#39675c}
+#authShell .nav{padding:5px 10px;gap:5px;flex-wrap:wrap}
+#authShell .nav button{font-size:14px;padding:6px 9px;min-height:44px;white-space:nowrap}
+#authShell .nav #schoolTopSubmit{background:#234b43!important;color:white!important;font-size:14px!important;padding:6px 10px!important;min-height:44px!important}
+#authShell .nav #compactSave32{margin-left:auto;min-height:44px}
+#authShell #schoolTopMessage{font-size:12px;margin:0;padding:3px 12px;color:#234b43;overflow-wrap:anywhere}
+#authShell #serverSubmitBar{display:none!important}
+@media(max-width:700px){#authShell header.zaojingCompact{gap:5px;padding:7px 10px}#authShell header.zaojingCompact h1{font-size:20px}#authShell #schoolBar.compactSchool{justify-content:flex-start}#authShell .nav button{font-size:12px;padding:5px 7px}}
+[x-cloak]{display:none!important}#schoolBar{padding:10px 16px;background:#e5eee8;display:flex;flex-wrap:wrap;align-items:center;gap:10px}#serverSubmitBar{margin:8px 0}#serverMessage{overflow-wrap:anywhere}</style></head><body><div id="zaojingBuildStatus" role="status" aria-live="polite" style="padding:7px 14px;background:#e5eee8;color:#234b43;font:13px system-ui,sans-serif;overflow-wrap:anywhere">V27-GAS R3.2｜正在檢查程式載入</div><div id="authShell" x-data="schoolApp()" @school-submit.window="send()" @zaojing-task-change.window="saveCloud(false)"><?!= include_('LoginForm'); ?><div x-show="screen==='workspace'" x-cloak><div id="draftToolbar32" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#e5eee8;color:#234b43"><span id="draftStatus" role="status" aria-live="polite" style="flex:1">等待登入</span><button id="compactSave32" type="button" @click="saveCloud(true)" :disabled="!draftReady||draftBusy||draftConflict" style="padding:8px 14px;border:1px solid #28695b;border-radius:6px;background:white;color:#234b43">立即儲存</button></div><div x-show="draftReady" :inert="!draftReady"><?!= include_('Questionnaire'); ?><?!= include_('LegacyMarkup'); ?></div></div><div x-show="screen==='signedOut'" x-cloak class="p-6"><h2>已登出</h2><a href="<?= appUrl ?>" target="_top">重新開啟網站登入</a></div></div><script>
 (function(){
  var errors=[];
  window.addEventListener('error',function(e){if(e.message)errors.push(String(e.message)+' @ '+e.lineno+':'+e.colno);});
@@ -9,8 +26,8 @@
  var len=window.zaojingCodeLength||(legacy?legacy.textContent.length:0);
  var warnings=window.zaojingPhotoWarnings||[];
  var ready=window.zaojingBuild==='V27-GAS R1'&&window.zaojingInitStage==='ready';
- status.textContent=ready?'V27-GAS R3.1 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R3.1 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 198886 | script 數量 '+scripts.length;
- status.style.background=ready&&!warnings.length?'#e5eee8':'#fce8e6';
+ status.textContent=ready?'V27-GAS R3.2 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R3.2 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 198886 | script 數量 '+scripts.length;
+ status.style.background=ready&&!warnings.length?'#e5eee8':'#fce8e6';status.hidden=ready&&!warnings.length;
  }
  window.addEventListener('load',report);
  document.addEventListener('DOMContentLoaded',report);
@@ -31,6 +48,26 @@ window.zaojingNavUnavailable=function(){
  window.zaojingCodeLength=code.length;
  var script=document.createElement('script');script.textContent=code;document.body.appendChild(script);
  }catch(e){window.zaojingInitError=e.message;}
+ if(window.zaojingInitStage==='ready'){
+ try{
+ var shell=document.getElementById('authShell'),header=shell.querySelector('header'),nav=shell.querySelector('.nav'),bar=document.getElementById('schoolBar'),submit=document.getElementById('schoolTopSubmit'),save=document.getElementById('compactSave32'),status=document.getElementById('draftStatus'),toolbar=document.getElementById('draftToolbar32'),msg=document.getElementById('schoolTopMessage');
+ if(header&&nav&&bar&&submit&&save&&status&&toolbar&&msg){
+ var title=document.createElement('div');while(header.firstChild)title.appendChild(header.firstChild);header.appendChild(title);header.classList.add('zaojingCompact');
+ bar.classList.add('compactSchool');header.appendChild(bar);
+ bar.insertBefore(status,bar.querySelector('button:last-of-type'));
+ nav.appendChild(submit);nav.appendChild(save);
+ var label=submit.querySelector('span');if(label)label.setAttribute('x-text',"busy ? '處理中…' : '提交作品'");
+ submit.setAttribute('title','提交任務四作品至老師（Google Sheets）');
+ nav.after(msg);
+ var updateMessage=function(){msg.hidden=msg.textContent.trim()==='請在任務四完成設計後按提交。'||!msg.textContent.trim();};
+ new MutationObserver(updateMessage).observe(msg,{childList:true,characterData:true,subtree:true});updateMessage();
+ var fallback=document.createElement('span');fallback.setAttribute('role','status');fallback.textContent=status.textContent;toolbar.appendChild(fallback);toolbar.setAttribute('x-show','!draftReady');
+ new MutationObserver(function(){fallback.textContent=status.textContent;}).observe(status,{childList:true,characterData:true,subtree:true});
+ var badge=title.querySelector('p');if(badge){badge.textContent='個人預習及課堂合作學習';}
+ title.querySelectorAll('span').forEach(function(e){if(e.textContent.includes('V27-GAS R1'))e.hidden=true;});
+ }
+ }catch(e){console.error('compact header',e);}
+ }
  if(typeof window.zaojingReport==='function')window.zaojingReport();
 })();
 </script><script>if(typeof window.zaojingReport==='function')window.zaojingReport();</script></body></html>
