@@ -9,7 +9,7 @@
  var len=window.zaojingCodeLength||(legacy?legacy.textContent.length:0);
  var warnings=window.zaojingPhotoWarnings||[];
  var ready=window.zaojingBuild==='V27-GAS R1'&&window.zaojingInitStage==='ready';
- status.textContent=ready?'V27-GAS R3 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R3 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 198027 | script 數量 '+scripts.length;
+ status.textContent=ready?'V27-GAS R3 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R3 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 198123 | script 數量 '+scripts.length;
  status.style.background=ready&&!warnings.length?'#e5eee8':'#fce8e6';
  }
  window.addEventListener('load',report);
@@ -23,11 +23,11 @@ window.zaojingNavUnavailable=function(){
 };
 </script><?!= include_('Client'); ?><?!= include_('LegacyScript1'); ?><?!= include_('LegacyScript2'); ?><?!= include_('LegacyScript3'); ?><?!= include_('PhotoLongfu'); ?><?!= include_('PhotoOverviewA'); ?><?!= include_('PhotoOverviewB'); ?><?!= include_('TaskCode1'); ?><?!= include_('TaskCode2'); ?><?!= include_('TaskCode3'); ?><?!= include_('TaskCode4'); ?><?!= include_('TaskCode5'); ?><script>
 (function(){
- var specs=[[44863,'f7668be9'],[44997,'94f01609'],[44854,'c0b25047'],[44969,'c43611dc'],[18344,'64a4e4b5']];
+ var specs=[[44863,'f7668be9'],[44997,'94f01609'],[44854,'c0b25047'],[44969,'c43611dc'],[18440,'4a6d431d']];
  function hash(s){var h=2166136261;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16);}
  try{
  var parts=specs.map(function(spec,i){var el=document.getElementById('taskCode'+(i+1));if(!el)throw Error('缺少 TaskCode'+(i+1));var data=el.textContent;if(data.length!==spec[0]||hash(data)!==spec[1])throw Error('TaskCode'+(i+1)+' 不完整或內容不符：'+data.length+'/'+spec[0]);return data;});
- var code=parts.join('');if(code.length!==198027||hash(code)!=='bb334a12')throw Error('合併程式校驗失敗');
+ var code=parts.join('');if(code.length!==198123||hash(code)!=='d1f255a2')throw Error('合併程式校驗失敗');
  window.zaojingCodeLength=code.length;
  var script=document.createElement('script');script.textContent=code;document.body.appendChild(script);
  }catch(e){window.zaojingInitError=e.message;}
