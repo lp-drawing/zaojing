@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={corePlugins:{preflight:false},important:'#authShell'};</script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script><?!= include_('LegacyHead'); ?><style>[x-cloak]{display:none!important}#schoolBar{padding:10px 16px;background:#e5eee8;display:flex;flex-wrap:wrap;align-items:center;gap:10px}#serverSubmitBar{margin:8px 0}#serverMessage{overflow-wrap:anywhere}</style></head><body><div id="zaojingBuildStatus" role="status" aria-live="polite" style="padding:7px 14px;background:#e5eee8;color:#234b43;font:13px system-ui,sans-serif;overflow-wrap:anywhere">V27-GAS R2｜正在檢查程式載入</div><div id="authShell" x-data="schoolApp()" @school-submit.window="send()"><?!= include_('LoginForm'); ?><div x-show="screen==='workspace'" x-cloak><?!= include_('Questionnaire'); ?><?!= include_('LegacyMarkup'); ?></div><div x-show="screen==='signedOut'" x-cloak class="p-6"><h2>已登出</h2><a href="<?= appUrl ?>" target="_top">重新開啟網站登入</a></div></div><script>
+<!DOCTYPE html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={corePlugins:{preflight:false},important:'#authShell'};</script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script><?!= include_('LegacyHead'); ?><style>[x-cloak]{display:none!important}#schoolBar{padding:10px 16px;background:#e5eee8;display:flex;flex-wrap:wrap;align-items:center;gap:10px}#serverSubmitBar{margin:8px 0}#serverMessage{overflow-wrap:anywhere}</style></head><body><div id="zaojingBuildStatus" role="status" aria-live="polite" style="padding:7px 14px;background:#e5eee8;color:#234b43;font:13px system-ui,sans-serif;overflow-wrap:anywhere">V27-GAS R3｜正在檢查程式載入</div><div id="authShell" x-data="schoolApp()" @school-submit.window="send()" @zaojing-task-change.window="saveCloud(false)"><?!= include_('LoginForm'); ?><div x-show="screen==='workspace'" x-cloak><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#e5eee8;color:#234b43"><span id="draftStatus" role="status" aria-live="polite" style="flex:1">等待登入</span><button type="button" @click="saveCloud(true)" :disabled="!draftReady||draftBusy||draftConflict" style="padding:8px 14px;border:1px solid #28695b;border-radius:6px;background:white;color:#234b43">立即儲存</button></div><div x-show="draftReady" :inert="!draftReady"><?!= include_('Questionnaire'); ?><?!= include_('LegacyMarkup'); ?></div></div><div x-show="screen==='signedOut'" x-cloak class="p-6"><h2>已登出</h2><a href="<?= appUrl ?>" target="_top">重新開啟網站登入</a></div></div><script>
 (function(){
  var errors=[];
  window.addEventListener('error',function(e){if(e.message)errors.push(String(e.message)+' @ '+e.lineno+':'+e.colno);});
@@ -9,7 +9,7 @@
  var len=window.zaojingCodeLength||(legacy?legacy.textContent.length:0);
  var warnings=window.zaojingPhotoWarnings||[];
  var ready=window.zaojingBuild==='V27-GAS R1'&&window.zaojingInitStage==='ready';
- status.textContent=ready?'V27-GAS R2 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R2 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 196679 | script 數量 '+scripts.length;
+ status.textContent=ready?'V27-GAS R3 | 五項任務已載入'+(warnings.length?' | '+warnings.join('; '):' | 建築照片資料完整'):'V27-GAS R3 | '+(window.zaojingInitError||errors.join('; ')||window.zaojingScriptError||window.zaojingInitStage||'LegacyScript4 未執行')+' | 功能程式長度 '+len+' / 198027 | script 數量 '+scripts.length;
  status.style.background=ready&&!warnings.length?'#e5eee8':'#fce8e6';
  }
  window.addEventListener('load',report);
@@ -23,11 +23,11 @@ window.zaojingNavUnavailable=function(){
 };
 </script><?!= include_('Client'); ?><?!= include_('LegacyScript1'); ?><?!= include_('LegacyScript2'); ?><?!= include_('LegacyScript3'); ?><?!= include_('PhotoLongfu'); ?><?!= include_('PhotoOverviewA'); ?><?!= include_('PhotoOverviewB'); ?><?!= include_('TaskCode1'); ?><?!= include_('TaskCode2'); ?><?!= include_('TaskCode3'); ?><?!= include_('TaskCode4'); ?><?!= include_('TaskCode5'); ?><script>
 (function(){
- var specs=[[44863,'f7668be9'],[44997,'94f01609'],[44854,'c0b25047'],[44969,'c43611dc'],[16996,'58dfc362']];
+ var specs=[[44863,'f7668be9'],[44997,'94f01609'],[44854,'c0b25047'],[44969,'c43611dc'],[18344,'64a4e4b5']];
  function hash(s){var h=2166136261;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16);}
  try{
  var parts=specs.map(function(spec,i){var el=document.getElementById('taskCode'+(i+1));if(!el)throw Error('缺少 TaskCode'+(i+1));var data=el.textContent;if(data.length!==spec[0]||hash(data)!==spec[1])throw Error('TaskCode'+(i+1)+' 不完整或內容不符：'+data.length+'/'+spec[0]);return data;});
- var code=parts.join('');if(code.length!==196679||hash(code)!=='59537b5')throw Error('合併程式校驗失敗');
+ var code=parts.join('');if(code.length!==198027||hash(code)!=='bb334a12')throw Error('合併程式校驗失敗');
  window.zaojingCodeLength=code.length;
  var script=document.createElement('script');script.textContent=code;document.body.appendChild(script);
  }catch(e){window.zaojingInitError=e.message;}
