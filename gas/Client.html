@@ -1,0 +1,10 @@
+<script>
+function schoolRpc(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args));}
+function schoolStatus(msg,busy=false){const p=document.getElementById('serverMessage'),b=document.getElementById('serverSubmit');if(p)p.textContent=msg;if(b)b.disabled=busy;}
+function schoolApp(){return {screen:'login',username:'',pin:'',account:'',token:'',expires:0,busy:false,message:'',pending:null,
+ async signIn(){if(this.busy)return;this.busy=true;this.message='';try{if(this.screen==='renew'&&this.username.trim()!==this.account){this.message='請使用原有帳戶。';return;}const r=await schoolRpc('login',this.username,this.pin);if(!r.ok){this.message=r.message;return;}this.token=r.token;this.account=r.username;this.expires=r.expires;this.screen='workspace';this.$nextTick(()=>window.dispatchEvent(new Event('resize')));}catch(_){this.message='無法連接登入服務。';}finally{this.pin='';this.busy=false;}},
+ renew(){this.token='';this.username=this.account;this.screen='renew';this.message='請輸入最新 OTP PIN，作品仍保留。';},
+ async send(){if(this.busy||this.screen!=='workspace')return;if(Date.now()>=this.expires){this.renew();return;}this.busy=true;schoolStatus('正在提交…',true);try{if(!this.pending)this.pending=await window.zaojingSubmission();const r=await schoolRpc('submitDesign',this.token,JSON.parse(JSON.stringify(this.pending)));if(r.ok){schoolStatus('提交成功！編號：'+r.receipt);this.pending=null;}else if(r.code==='SESSION_EXPIRED'){this.renew();}else{schoolStatus(r.message);if(['INVALID_DATA','PAYLOAD_TOO_LARGE'].includes(r.code))this.pending=null;}}catch(_){schoolStatus('未能確認提交結果，請重試同一份作品。');}finally{this.busy=false;const b=document.getElementById('serverSubmit');if(b)b.disabled=false;}},
+ async signOut(){if(this.busy||!confirm('確定登出？未儲存作品將無法繼續。'))return;this.busy=true;try{await schoolRpc('logout',this.token);}catch(_){}finally{this.token='';this.pin='';this.username='';this.account='';this.pending=null;this.screen='signedOut';this.busy=false;document.getElementById('design')?.remove();document.getElementById('observe')?.remove();}}
+};}
+</script>
