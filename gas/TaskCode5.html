@@ -1,0 +1,174 @@
+<script type="text/plain" id="taskCode5"> $('confirmGroup22').textContent='複製所選';
+ $('cancelGroup22').textContent='取消多選';
+ function offset23(center,half){
+   const lo=Math.min(300,half),hi=Math.max(300,600-half),a=clamp(center+32,lo,hi),b=clamp(center-32,lo,hi);
+   return Math.abs(a-center)>=Math.abs(b-center)?a:b;
+ }
+ function copyGroup23(indices){
+   if(!indices.size||stamps.length>=40)return false;
+   cancelStamp();groupSelection22=new Set(indices);
+   try{
+     let k,cx,cy,scale=100;
+     const only=indices.size===1?stamps[[...indices][0]]:null;
+     if(only&&motifData[only.k].groupW&&mode(only)==='single'){
+       // Reuse a group asset rather than nesting identical SVGs on repeated copies.
+       k=only.k;cx=only.x;cy=only.y;scale=scaleOf(only);
+       const d=dim2(only),a=rad(only.angle||0),hw=(Math.abs(Math.cos(a))*d.w+Math.abs(Math.sin(a))*d.h)/2,hh=(Math.abs(Math.sin(a))*d.w+Math.abs(Math.cos(a))*d.h)/2;
+       const x=offset23(cx,hw),y=offset23(cy,hh);
+       stamps.push({...only,x,y});
+     }else{
+       const obj=groupArt22();cx=obj.cx;cy=obj.cy;
+       if(motifData.length>=56)throw Error('group limit');
+       k=registerGroup22(obj);
+       scale=Math.min(100,596/Math.max(obj.w,obj.h)*100);
+       stamps.push({k,x:offset23(cx,obj.w*scale/200),y:offset23(cy,obj.h*scale/200),angle:0,scale,arrangement:'single',repeatCount:1});
+     }
+     activeStamp=stamps.length-1;
+     cancelGroup22();render();
+     $('groupHint22').textContent='已複製並選取副本，直接拖動、旋轉或縮放即可。再按「複製整組」可繼續複製。';
+     return true;
+   }catch(e){cancelGroup22();render();alert('未能複製組合，請減少選取的紋樣或儲存後重新匯入。');return false;}
+ }
+ groupStatus22=function(){
+   const selecting=groupMode22==='select',ready=!!themeValue6()&&stamps.length>0,full=stamps.length>=40;
+   group22.hidden=step7!=='motifs';
+   $('repeatGroup22').hidden=selecting;$('repeatGroup22').disabled=!ready||activeStamp<0||full;
+   multi23.hidden=selecting;multi23.disabled=!ready||full;
+   $('chooseAll22').hidden=!selecting;$('confirmGroup22').hidden=!selecting;$('confirmGroup22').disabled=!groupSelection22.size||full;$('cancelGroup22').hidden=!selecting;
+   $('groupHint22').textContent=selecting?'點選需要合併複製的紋樣，已選 '+groupSelection22.size+' 組。按「複製所選」立即完成。':full?'已達 40 個物件上限。':activeStamp>=0?'直接按「複製整組」，副本會自動選取；如要合併不同紋樣，使用多選組合。':'先點選畫布上的紋樣（圓環或四向排列會整組選取），再按複製整組。';
+ };
+ $('repeatGroup22').onclick=()=>{if(stamps[activeStamp])copyGroup23(new Set([activeStamp]));};
+ multi23.onclick=()=>{const prev=activeStamp;cancelStamp();activeStamp=-1;groupMode22='select';groupSelection22=new Set(prev>=0?[prev]:[]);render();};
+ $('confirmGroup22').onclick=()=>copyGroup23(new Set(groupSelection22));
+ const css23=document.createElement('style');css23.textContent='#group22 .bar{gap:6px}#group22 button{min-height:44px}#multiGroup23{border-color:#8b9b90}';document.head.append(css23);
+ version22.textContent='｜V27・12款紋樣';document.title='小小古建築師｜V27 套疊與層疊';
+ groupStatus22();
+
+ window.zaojingInitStage="V26 presets";
+ // V26: classroom fast path. Keep original editable features and hidden motif definitions intact.
+ const presets26=[
+  {id:'squarecircle',name:'外方內圓',nested:[['square',178,0],['circle',112,0],['square',49,0],['circle',25,0]],layered:[['square',178,0],['circle',139,0],['circle',90,0],['circle',42,0]]},
+  {id:'diamond',name:'方菱構圖',nested:[['square',178,0],['diamond',143,0],['square',65,0],['circle',29,0]],layered:[['square',178,0],['diamond',150,0],['diamond',105,0],['circle',43,0]]},
+  {id:'octagon',name:'八角天穹',nested:[['square',178,0],['oct',132,0],['diamond',79,0],['circle',30,0]],layered:[['square',178,0],['oct',145,0],['oct',93,0],['circle',40,0]]},
+  {id:'round',name:'圓形花境',nested:[['circle',178,0],['oct',123,0],['circle',77,0],['diamond',39,0]],layered:[['circle',178,0],['circle',135,0],['circle',90,0],['circle',42,0]]}
+ ];
+ let preset26='',method26='';
+ const selector26=document.createElement('div');selector26.id='selector26';selector26.innerHTML='<h3>1. 選擇構圖款式</h3><div id="presetGrid26"></div><h3>2. 選擇排列方式</h3><div id="methodGrid26"><button type="button" data-method="nested"><strong>套疊</strong><span>不同形狀交替，由外至內套合</span></button><button type="button" data-method="layered"><strong>層疊</strong><span>同類形狀重複，由大至小排列</span></button></div><p id="presetStatus26" class="small" aria-live="polite"></p>';geometry7.querySelector('p').after(selector26);
+ geometry7.querySelector('h2').textContent='任務三｜選擇幾何構圖';
+ geometry7.querySelector('p').textContent='選一款構圖，再選套疊或層疊，系統自動建立框架。';
+ $('navDesign').textContent='03 選擇幾何構圖';go3.textContent='前往任務四：紋樣設計 →';
+ geometry7.id='geometry26';$('layers').hidden=true;hint8.hidden=true;geometry7.querySelector('.tools').hidden=true;$('feedback').hidden=true;
+ function getLayers26(id,method){const p=presets26.find(x=>x.id===id);return p&&p[method]?p[method].map(([type,size,angle])=>({type,size,angle})):null;}
+ function drawPreview26(svg,id,method){svg.replaceChildren();el('rect',{width:600,height:600,fill:'#fff'},svg);getLayers26(id,method||'nested').forEach((l,i)=>{const g=el('g',{transform:'translate(300 300) rotate('+l.angle+')'},svg),rad=l.size*1.45;shape(g,l,rad,colors[i]);shape(g,l,Math.max(3,rad-6),colors[i]);});}
+ const cards26=presets26.map(p=>{const b=document.createElement('button');b.type='button';b.dataset.preset=p.id;const svg=el('svg',{viewBox:'0 0 600 600','aria-hidden':'true'},b);const name=document.createElement('strong');name.textContent=p.name;b.append(name);$('presetGrid26').append(b);drawPreview26(svg,p.id,'nested');b.onclick=()=>select26(p.id,method26);return b;});
+ const methods26=[...$('methodGrid26').querySelectorAll('button')];methods26.forEach(b=>b.onclick=()=>select26(preset26,b.dataset.method));
+ function sameLayers26(a,b){return !!b&&a.length===b.length&&a.every((v,i)=>v.type===b[i].type&&v.size===b[i].size&&v.angle===b[i].angle);}
+ function select26(id,method){
+   const proposed=getLayers26(id,method);
+   if(proposed&&!sameLayers26(layers,proposed)){
+     if((stamps.length||screenshotData19)&&!confirm('更換構圖會更新框架，原有電子紋樣會保留。若已有圖片底圖，將移除底圖。確定更換？'))return;
+     if(screenshotData19){screenshotData19='';importedKinds19.clear();$('known19').querySelectorAll('input').forEach(e=>e.checked=false);$('imageStatus19').textContent='已移除圖片底圖，使用新構圖。';}
+     layers.splice(0,layers.length,...proposed);buildLayers();
+   }
+   preset26=id;method26=method;render();refreshPreset26();
+ }
+ function refreshPreset26(){
+   cards26.forEach(b=>{const selected=b.dataset.preset===preset26;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));drawPreview26(b.querySelector('svg'),b.dataset.preset,method26||'nested');});
+   methods26.forEach(b=>{const selected=b.dataset.method===method26;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
+   const ready=!!getLayers26(preset26,method26);
+   $('presetStatus26').textContent=ready?'✓ 已選：'+presets26.find(p=>p.id===preset26).name+'｜'+(method26==='nested'?'套疊（不同形狀交替）':'層疊（同類形狀重複）'):'請選擇構圖款式及排列方式。';
+   if(step7==='geometry'){go3.disabled=!ready;go3.title=ready?'前往任務四':'請選擇構圖款式及排列方式';stageTitle7.textContent='構圖預覽';stageHint7.textContent=ready?'已自動建立框架，前往任務四加入紋樣。':'選擇左方構圖及排列方式，這裏會顯示預覽。';$('status').textContent=ready?'已選定 '+layers.length+' 層框架':'尚未完成選擇';}
+ }
+ const refresh26=refreshSimple19;refreshSimple19=function(){refresh26();if(step7==='motifs'){progress19.textContent='已用紋樣：'+kinds19().length+' 款｜可隨時下載 PNG';export3button.disabled=exportBusy19;}if(step7==='geometry')refreshPreset26();};
+ const geometryBefore26=geometryReady19;geometryReady19=function(){return step7==='geometry'?!!getLayers26(preset26,method26):geometryBefore26();};
+ go3.onclick=()=>{if(getLayers26(preset26,method26)){const actual=getLayers26(preset26,method26);if(!sameLayers26(layers,actual)){layers.splice(0,layers.length,...actual);buildLayers();render();}switchPage('motifs');}};
+ nav3.onclick=()=>{if(!getLayers26(preset26,method26)&&step7!=='motifs'&&!stamps.length&&!screenshotData19){switchPage('geometry');refreshPreset26();$('presetStatus26').textContent='請先選擇任務 03 的構圖款式及排列方式，再進入任務 04。';return;}const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
+ const makeBefore26=makeProject8;makeProject8=function(){const d=makeBefore26();d.preset26={id:preset26,method:method26};return d;};
+ const loadBefore26=loadProjectData;loadProjectData=function(obj){
+   if(obj?.kind==='zaojing-personal-prestudy'||PRESTUDY10)return loadBefore26(obj);
+   preset26='';method26='';const wanted=obj?.preset26;
+   if(wanted&&sameLayers26(obj.layers||[],getLayers26(wanted.id,wanted.method))){preset26=wanted.id;method26=wanted.method;}
+   else for(const p of presets26)for(const m of ['nested','layered'])if(sameLayers26(obj?.layers||[],getLayers26(p.id,m))){preset26=p.id;method26=m;}
+   loadBefore26(obj);refreshPreset26();
+ };
+ // Hide only the last four choices; indices remain stable for existing project files.
+ themeButtons22.forEach((b,i)=>{if(i>=12)b.classList.add('hiddenMotif26');});
+ $('known19').querySelectorAll('input').forEach(e=>{if(+e.value>=12)e.closest('label').classList.add('hiddenMotif26');});
+ guideTheme22.textContent='先選主題，綠框表示推薦紋樣。';
+ identity19.querySelector('.names25').hidden=true;
+ identity19.querySelector('label').firstChild.textContent='班別（選填） ';
+ identity19.querySelectorAll('label')[1].firstChild.textContent='枱號（選填） ';
+ export3button.textContent='下載成果 PNG（隨時可下載）';
+ const css26=document.createElement('style');css26.textContent=`
+ #geometry26 #layers,#geometry26 .tools,#geometry26 #feedback,#geometry26 #lesson9,#classIdentity19 .names25,.hiddenMotif26{display:none!important}
+ #selector26 h3{font-size:17px;margin:12px 0 7px}
+ #presetGrid26,#methodGrid26{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #presetGrid26 button,#methodGrid26 button{min-width:0;min-height:44px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+ #presetGrid26 svg{display:block;width:min(100%,120px);height:auto;aspect-ratio:1}
+ #methodGrid26 span{font-size:12px;font-weight:400;line-height:1.35}
+ #presetGrid26 button.active,#methodGrid26 button.active{border:2px solid #28695b;background:#edf6ee;color:#234b43}
+ #presetStatus26{color:#28695b;font-weight:600;margin:9px 0}
+ `;document.head.append(css26);
+ refreshPreset26();refreshSimple19();
+
+ window.zaojingInitStage="submission bridge";
+ const serverBar=document.createElement('div');serverBar.id='serverSubmitBar';serverBar.innerHTML='<button type="button" class="primary" id="serverSubmit">提交至老師（Google Sheets）</button><p id="serverMessage" role="status" aria-live="polite"></p>';export3button.after(serverBar);
+ $('serverSubmit').onclick=()=>window.dispatchEvent(new CustomEvent('school-submit'));
+ const schoolRefresh=refreshSimple19;refreshSimple19=function(){schoolRefresh();serverBar.hidden=step7!=='motifs';};
+ window.zaojingSubmission=async function(){
+  if(step7!=='motifs')throw Error('wrong task');const project=JSON.parse(JSON.stringify(makeProject8()));delete project.paint;if(project.class22)delete project.class22.names;
+  const clone=board.cloneNode(true);clone.querySelectorAll('[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width','600');clone.setAttribute('height','600');const svg=new XMLSerializer().serializeToString(clone);
+  let png='',url;try{url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});const c=document.createElement('canvas');c.width=c.height=1000;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,1000);ctx.drawImage(img,0,0,1000,1000);png=c.toDataURL('image/png');}catch(_){}finally{if(url)URL.revokeObjectURL(url);}
+  const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+  return {requestId,project,svg,png,meta:{className:$('class19').value,table:$('table19').value,theme:themeValue6(),preset:presets26.find(p=>p.id===preset26)?.name||'',method:method26==='nested'?'套疊':method26==='layered'?'層疊':'',motifCount:kinds19().length}};
+ };refreshSimple19();
+
+ // V29: five separate learning tasks; retain the V27 motif and geometry engines.
+ window.zaojingInitStage='V27-GAS R1: five tasks';
+ document.title='小小古建築師｜V27-GAS R1';
+ version22.textContent='｜V27-GAS R1・12款紋樣';
+ $('navObserve').textContent='01 建築觀察';
+ preNav12.textContent='02 個人構圖初探';
+ $('navDesign').textContent='03 選擇幾何構圖';
+ nav3.textContent='04 紋樣設計';
+ colorNav.textContent='05 個人上色';
+ const note29=document.querySelector('.navnote');note29.textContent='01–02 個人預習・03–05 課堂創作';
+ // Task 01: keep the existing answer key, advance only after a correct verification.
+ const verify29=verify8.onclick;let transition29=0;
+ verify8.onclick=()=>{clearTimeout(transition29);const i=photoIndex;verify29();if(!obsChecked8[i])return;
+  feedback8.textContent='✓ 正確！'+obsQuestions8[i].feedback+(i===0?'　即將前往 B。':obsChecked8[0]?'　即將前往任務二。':'　請先完成 A。');
+  transition29=setTimeout(()=>{if(step7!=='observe'||photoIndex!==i||!obsChecked8[i])return;if(i===0)goAB15(1);else if(obsChecked8[0])switchPage('practice');else goAB15(0);},850);
+ };
+ // Task 02: personal geometry only, keep legacy data elements hidden for compatibility.
+ practice12.querySelector('.obshead').nextElementSibling.textContent='獨立試排三至四層幾何框架，調整形狀、大小及方向。完成後填寫個人資料並儲存 PNG。';
+ for(const c of practice12.querySelectorAll('.pre12-card')){if(!c.querySelector('#preLayers12,#preIdentity14'))c.hidden=true;}
+ $('preIdentity14').closest('.pre12-card').querySelector('h3').textContent='個人作品資料';
+ $('preSave12').hidden=true;preExport13.textContent='儲存成果 PNG';preSubmit13.textContent='成果圖會在右下角顯示姓名、班別及學號。';
+ $('preClass12').hidden=true;
+ const progressPre29=preStatus12;preStatus12=function(){progressPre29();$('preStatus12').textContent='構圖：'+preLayers12.length+' 層｜'+(preTouched12?'已嘗試調整':'可調整形狀、大小及方向');};
+ // Task 03: both choices are explicit; never change the personal practice board.
+ // Task 04: culture information lives below the motif catalog, independently of selection controls.
+ motifs7.querySelector('h2').textContent='任務四｜加入文化元素';
+ guideTheme22.before(document.createTextNode('選擇主題後才可加入紋樣；共有 12 款。'));
+ $('motifs').after(knowledgePanel6);knowledgePanel6.hidden=false;
+ export3button.textContent='下載成果 PNG';
+ // Task 05: preserve all painting tools and use the task 04 artwork as the initial line drawing.
+ go4.textContent='前往任務五：個人上色 →';go4.type='button';export3button.after(go4);
+ colorNav.onclick=()=>switchPage('color');go4.onclick=()=>switchPage('color');
+ $('paintExport').textContent='下載上色成果 PNG';
+ personal8.querySelectorAll('p.small').forEach(p=>{if(p.textContent.includes('最終PNG'))p.textContent='PNG 會包含上色作品、個人資料及選色原因。';});
+ $('paintExport').onclick=()=>{if(!paintReady){paintMessage('請先載入線稿。');return;}const code=$('studentCode8').value.trim(),name=$('studentName8').value.trim(),reason=colorReasonValue8();const out=document.createElement('canvas');out.width=1200;out.height=reason?1350:1280;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0,1200,1200);c.fillStyle='#234b43';c.font='26px sans-serif';if(reason)c.fillText('選色原因：'+reason,40,1245,1120);c.textAlign='right';c.fillText([code,name].filter(Boolean).join('　'),1160,out.height-30,1120);downloadData(fileStem8()+'_任務五上色.png',out.toDataURL('image/png'));};
+ const page29=switchPage;switchPage=function(p){clearTimeout(transition29);page29(p);sync29();};
+ function sync29(){const motif=step7==='motifs',color=step7==='color';nav3.hidden=false;colorNav.hidden=false;go4.hidden=!motif;$('preClass12').hidden=true;navSave8.hidden=true;navLoad8.hidden=true;
+  $('colorPage').hidden=!color;practice12.hidden=step7!=='practice';knowledgePanel6.hidden=!motif;
+  for(const [b,k] of [[$('navObserve'),'observe'],[preNav12,'practice'],[$('navDesign'),'geometry'],[nav3,'motifs'],[colorNav,'color']]){b.classList.toggle('active',step7===k);b.setAttribute('aria-current',step7===k?'step':'false');}
+ }
+ const refresh29=refreshSimple19;refreshSimple19=function(){refresh29();sync29();};
+ const css29=document.createElement('style');css29.textContent='.nav{flex-wrap:wrap}.nav button{flex-shrink:0}#practice12 .pre12-card[hidden],#preSave12,#preClass12,#navSave8,#navLoad8{display:none!important}#knowledge6{margin-top:10px}#go4_7:not([hidden]){display:block;margin-top:8px}';document.head.append(css29);
+ render();sync29();
+ window.zaojingPhotoWarnings=photoWarnings30.slice();
+ window.zaojingBuild='V27-GAS R1';
+ window.zaojingInitStage='ready';nav3.hidden=false;nav3.textContent='04 紋樣設計';document.documentElement.removeAttribute('data-prestudy10');
+} catch(e) { window.zaojingInitError=String(e.name||'Error')+': '+String(e.message||e).slice(0,300)+' ['+window.zaojingInitStage+']'; console.error('Zaojing initialization',e); }
+})();
+</script>
