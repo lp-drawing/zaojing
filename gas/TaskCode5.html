@@ -163,7 +163,16 @@
   $('colorPage').hidden=!color;practice12.hidden=step7!=='practice';knowledgePanel6.hidden=!motif;
   for(const [b,k] of [[$('navObserve'),'observe'],[preNav12,'practice'],[$('navDesign'),'geometry'],[nav3,'motifs'],[colorNav,'color']]){b.classList.toggle('active',step7===k);b.setAttribute('aria-current',step7===k?'step':'false');}
  }
- const refresh29=refreshSimple19;refreshSimple19=function(){refresh29();sync29();};
+ // R3.1: destructive task-four action requires explicit confirmation.
+ const clearAll31=document.createElement('button');clearAll31.type='button';clearAll31.id='clearAll31';clearAll31.textContent='清除所有紋樣';clearAll31.style.cssText='border:1px solid #a44f3b;color:#a44f3b;background:#fff8f5';$('deleteQuick19').after(clearAll31);
+ clearAll31.onclick=()=>{
+   if(step7!=='motifs'||!stamps.length)return;
+   const message='確定清除所有已加入的紋樣？\n此操作不能復原，會保留幾何框架、設計主題及班別枱號。'+(screenshotData19?'\n已載入的底圖及其原有圖案不會被清除。':'');
+   if(!window.confirm(message))return;
+   cancelGroup22();cancelStamp();stamps.splice(0,stamps.length);activeStamp=-1;drag=null;
+   render();window.dispatchEvent(new Event('zaojing-task-change'));
+ };
+ const refresh29=refreshSimple19;refreshSimple19=function(){refresh29();sync29();clearAll31.disabled=step7!=='motifs'||!stamps.length;};
  const css29=document.createElement('style');css29.textContent='.nav{flex-wrap:wrap}.nav button{flex-shrink:0}#practice12 .pre12-card[hidden],#preSave12,#preClass12,#navSave8,#navLoad8{display:none!important}#knowledge6{margin-top:10px}#go4_7:not([hidden]){display:block;margin-top:8px}';document.head.append(css29);
  render();sync29();
  // R3 cloud bridge: preserve personal and shared design independently.
