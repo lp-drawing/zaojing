@@ -1032,7 +1032,7 @@ $('observe').querySelector('h2').textContent='任務一｜個人觀察與概括'
 for(const e of questionBlock11.querySelectorAll('p,span,h3')){if(e.textContent.includes('每位組員'))e.textContent='請獨立觀察，找出幾何形狀、視覺中心及結構層次。';if(e.textContent==='建築觀察員')e.textContent='個人觀察';}
 nextObs8.textContent='完成觀察，前往任務二：個人構圖初探 →';nextObs8.onclick=()=>switchPage('practice');
 const oldVerify12=verify8.onclick;verify8.onclick=()=>{oldVerify12();if(feedback8.textContent.includes('組員'))feedback8.textContent='再觀察主要輪廓、共同中心及層次，然後再試。';};
-saveHelp8.remove();saveSection10.id='saveSection10';saveSection10.hidden=true;saveSection10.style.display='none';document.querySelector('footer').textContent='實物照片沿用原課堂教材：北京故宮太和殿及北京隆福寺。學生資料及作品不會自動上傳。';
+saveHelp8.remove();saveSection10.id='saveSection10';saveSection10.hidden=true;saveSection10.style.display='none';document.querySelector('footer').textContent='';
 summary7.querySelector('label[for="group2_7"]').textContent='班別／組別';$('group2_7').placeholder='例如：2A 第3組';geometry7.querySelector('h2').textContent='任務三｜合作幾何構圖';motifs7.querySelector('h2').textContent='任務四｜紋樣與文化';report7.querySelector('h2').textContent='小組文化匯報';$('colorPage').querySelector('h2').textContent='任務五｜個人上色';go3.textContent='完成構圖，前往任務四：紋樣與文化 →';go4.textContent='完成紋樣，前往任務五：個人上色 →';$('export2_7').textContent='下載任務三構圖匯報 PNG';
 const preDefault12=()=>[{type:'square',size:155,angle:0},{type:'square',size:100,angle:0},{type:'square',size:50,angle:0}];let preLayers12=preDefault12(),preAnswers12=[null,null],preChecked12=[false,false],preTouched12=false,preActive12=false;
 const preQuestions12=[{options:['圓代表天，方代表地','方代表天，圓代表地','八角形代表天，菱形代表地'],correct:0,feedback:'圓象徵天，方象徵地；外方內圓是其中一種文化表達方式。'},{options:['讓木構件本身具有滅火功能','以水克火、避火祈安的象徵願望','規定所有藻井必須用同一種花紋'],correct:1,feedback:'水生植物寄託避火祈願，並非真正的防火措施。'}];
