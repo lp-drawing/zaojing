@@ -1370,7 +1370,7 @@ progressObs8();
  const guideTheme22=document.createElement('p');guideTheme22.id='guideTheme22';guideTheme22.className='small';$('motifs').before(guideTheme22);
  const themeButtons22=[...$('motifs').querySelectorAll('button')];
  themeButtons22.forEach((b,i)=>{const tag=document.createElement('span');tag.className='recommended22';tag.textContent='推薦';tag.hidden=true;b.append(tag);});
- function recommendations22(){const list=(themeMap22[theme6.value]||[]).filter(i=>byRef34.has(i));themeButtons22.forEach((b,i)=>{b.classList.toggle('theme-match22',list.includes(i));b.querySelector('.recommended22').hidden=!list.includes(i);});guideTheme22.textContent=list.length?'綠框＝配合所選主題的推薦紋樣；其他紋樣亦可使用。':themeValue6()?'自訂主題：請按文化意義選擇合適紋樣。':'先選擇主題，系統會標示推薦紋樣。';}
+ function recommendations22(){const list=(themeMap22[theme6.value]||[]).filter(i=>byRef34.has(i));themeButtons22.forEach((b)=>{const i=Number(b.dataset.motifId);b.classList.toggle('theme-match22',list.includes(i));b.querySelector('.recommended22').hidden=!list.includes(i);});guideTheme22.textContent=list.length?'綠框＝配合所選主題的推薦紋樣；其他紋樣亦可使用。':themeValue6()?'自訂主題：請按文化意義選擇合適紋樣。':'先選擇主題，系統會標示推薦紋樣。';}
  theme6.addEventListener('change',recommendations22);$('customTheme6').addEventListener('input',recommendations22);
  $('motifs').previousElementSibling.textContent='先選設計主題，再從 23 款紋樣選擇。必須使用至少三款不同紋樣。';
  resume19.hidden=true;resume19.querySelector('summary').textContent='載入手繪照片／截圖（底圖）';
