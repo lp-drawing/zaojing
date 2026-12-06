@@ -1273,7 +1273,7 @@ progressObs8();
      art.setAttribute('transform','translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/(m.tileHeight||40))+')');
      if([7,8,9,10,11].includes(m.pdfNumber)){
        const H=m.tileHeight||40;
-       art.innerHTML='<path d="M0 1H47V'+H+' M0 '+(H-1)+'H1V'+H+'" stroke-width="1.6" />';
+       art.innerHTML='<path d="M0 1H47V'+H+' M0 '+(H-1)+'H1V'+H+' M7 8H40V'+(H-8)+'H15V16H32V'+(H-16)+'H23" stroke-width="2" />';
      }else art.innerHTML=m.tile||m.art;
    }
    else if(m.name==='卷草紋')art.innerHTML='<path d="M0 23Q24 23 20.4 40 M14 23Q9 8 26 9Q33 20 14 23Z"/>';
