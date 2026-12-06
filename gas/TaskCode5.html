@@ -1,4 +1,62 @@
-<script type="text/plain" id="taskCode5"> $('confirmGroup22').textContent='複製所選';
+<script type="text/plain" id="taskCode5">   const validated=groupData.map(g=>({w:+g.w,h:+g.h,art:safeSVG22(g.art),kinds:g.kinds}));if(validated.some(g=>!Number.isFinite(g.w)||!Number.isFinite(g.h)||g.w<1||g.h<1||g.w>900||g.h>900))throw Error('bad group');
+   cancelGroup22();motifData.splice(built22);meanings.splice(built22);knowledge6.splice(built22);validated.forEach(registerGroup22);knowledgeKey6=-1;
+   const c=obj.class22||{};screenshotData19=typeof c.screenshot==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.screenshot)&&c.screenshot.length<16000000?c.screenshot:'';
+   importedKinds19=new Set((Array.isArray(c.kinds)?c.kinds:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<built22));$('known19').querySelectorAll('input').forEach(e=>e.checked=importedKinds19.has(+e.value));$('class19').value=String(c.className||'').slice(0,12);$('table19').value=String(c.table||'').slice(0,12);$('names25').value=String(c.names||'').slice(0,120);guides=c.guides!==false;$('guideButton').textContent=guides?'隱藏輔助線':'顯示輔助線';
+   load22(obj);const br=obj.brush22||{};if([...$('brushType22').options].some(o=>o.value===br.type))$('brushType22').value=br.type;if(Number.isFinite(br.size)){$('brushSize').value=clamp(br.size,1,100);$('brushSize').dispatchEvent(new Event('input'));}if(/^#[0-9a-f]{6}$/i.test(br.color||'')){$('paintColor').value=br.color;selectColor();}recommendations22();refreshSimple19();
+ };
+ // Reopen individual painting. Keep draft save optional and separate from PNG submission.
+ colorNav.hidden=false;go4.hidden=step7!=='motifs';
+ $('colorPage').querySelector('h2').textContent='任務五｜個人上色';
+ $('colorPage').querySelector('p').textContent='可承接任務四設計，亦可直接上傳手繪線稿。選擇填色桶或不同筆刷自由上色。';
+ $('brushSize').min=1;$('brushSize').max=100;$('brushSize').step=1;
+ const brushUI22=document.createElement('div');brushUI22.innerHTML='<label for="brushType22">筆刷種類</label><select id="brushType22"><option value="round">圓頭實色筆</option><option value="fine">細線筆</option><option value="flat">扁頭筆</option><option value="soft">柔邊筆</option><option value="dots">點描筆</option></select><div class="bar" id="brushQuick22"><button type="button" data-width="3">幼</button><button type="button" data-width="12">中</button><button type="button" data-width="30">粗</button><button type="button" data-width="65">特粗</button></div>';$('brushSize').closest('label')?.after(brushUI22);
+ // The original label is a sibling, not a wrapper around the slider.
+ if(!brushUI22.isConnected)$('brushSize').before(brushUI22);
+ $('brushType22').onchange=()=>{$('paintModes').querySelector('[data-paint="brush"]').click();};
+ $('brushQuick22').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('brushSize').value=b.dataset.width;$('brushSize').dispatchEvent(new Event('input'));});
+ const brush22=brushStroke;brushStroke=function(a,b){
+   if(paintMode==='eraser'||$('brushType22').value==='round')return brush22(a,b);
+   const type=$('brushType22').value,col=$('paintColor').value,sz=brushSize,dist=Math.hypot(b.x-a.x,b.y-a.y);
+   ctx.save();ctx.strokeStyle=ctx.fillStyle=col;
+   if(type==='fine'){ctx.lineWidth=Math.max(1,sz*.32);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.01,b.y+.01);ctx.stroke();}
+   else if(type==='flat'){ctx.lineWidth=sz;ctx.lineCap='square';ctx.lineJoin='bevel';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.01,b.y+.01);ctx.stroke();}
+   else {const count=Math.max(1,Math.ceil(dist/Math.max(1,sz*.18)));for(let i=0;i<=count;i++){const x=a.x+(b.x-a.x)*i/count,y=a.y+(b.y-a.y)*i/count;
+     if(type==='soft'){const gr=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,sz/2));gr.addColorStop(0,col+'70');gr.addColorStop(1,col+'00');ctx.fillStyle=gr;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);}
+     else{ctx.fillStyle=col;for(let j=0;j<Math.max(3,Math.round(sz/5));j++){const angle=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*sz/2;ctx.beginPath();ctx.arc(x+Math.cos(angle)*rad,y+Math.sin(angle)*rad,Math.max(.65,sz/22),0,Math.PI*2);ctx.fill();}}
+   }}
+   ctx.restore();
+ };
+ const css22=document.createElement('style');css22.textContent=`
+ #motifs button{position:relative}#motifs button.theme-match22{border:2px solid #32765c;background:#edf6ee}#motifs button.active{outline:2px solid #a37c40;outline-offset:1px}#motifs .recommended22{display:block;color:#246049;font-size:11px;font-weight:700;line-height:1.2}#motifs .recommended22[hidden]{display:none}
+ #guideTheme22{color:#28634e;margin:5px 0}#group22 .bar button{min-height:44px}#groupHint22{margin:4px 0;color:#365b50}#repeatGroup22{border:2px solid #387969}#brushType22{width:100%;min-height:38px}
+ #colorPage #savedPalette7{display:grid;grid-template-columns:repeat(8,minmax(26px,35px));gap:5px;justify-content:start;margin:6px 0}#colorPage #savedPalette7 button{height:32px;min-height:32px;width:100%;min-width:0;padding:0}#colorPage #swatches{display:flex;flex-wrap:wrap;gap:5px;justify-content:start}#colorPage #swatches button{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}#brushQuick22 button{min-height:36px}
+ @media(max-width:420px){#colorPage #savedPalette7{grid-template-columns:repeat(4,35px)}}
+ `;document.head.append(css22);
+ document.title='小小古建築師｜V22 主題紋樣與上色';
+ const version22=document.createElement('span');version22.textContent='｜V22・16款紋樣';document.querySelector('header p').after(version22);
+ recommendations22();groupStatus22();refreshSimple19();
+
+ window.zaojingInitStage="V23 repeat";
+ // V23: a radial count is a creative choice, not a collision veto.
+ const lengthBefore23=length9;
+ length9=function(v){
+   const s=stamps[activeStamp];if(!s||mode(s)!=='ring')return lengthBefore23(v);
+   cancelStamp();
+   const count=clamp(Math.round(Number(v)||8),4,24),group=linked2(s);
+   group.forEach(t=>t.ringCount=count);
+   render();
+   // Individual ring geometry already fits and shrinks each member. Check only other objects.
+   const ids=new Set(group.map(t=>stamps.indexOf(t))),boxes=boxes9();let other=false;
+   outer:for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+     if(boxes[i].i!==boxes[j].i&&(ids.has(boxes[i].i)||ids.has(boxes[j].i))&&overlap9(boxes[i].p,boxes[j].p)){other=true;break outer;}
+   }
+   collision9.textContent=other?'已保留 '+count+' 個。與其他紋樣的範圍可能相交，可自行微調大小、間距或位置。':'已排列 '+count+' 個；需要時已自動等比縮小，避免同一圓環內互相重疊。';
+ };
+ const rotation23=updateRotation2;updateRotation2=function(){rotation23();const s=stamps[activeStamp];if(s&&mode(s)==='ring'){$('stampRepeat').min=4;$('stampRepeat').max=24;$('stampRepeat').step=1;$('repeatHelp').textContent='4–24 個自由調整；自動等角排列及縮小。與其他紋樣可能相交時只作提示，不限制數量。';}};
+ // One tap duplicates the currently selected arrangement, immediately selecting its copy.
+ const multi23=document.createElement('button');multi23.id='multiGroup23';multi23.type='button';multi23.textContent='多選組合';$('repeatGroup22').after(multi23);
+ $('repeatGroup22').textContent='複製整組';
+ $('confirmGroup22').textContent='複製所選';
  $('cancelGroup22').textContent='取消多選';
  function offset23(center,half){
    const lo=Math.min(300,half),hi=Math.max(300,600-half),a=clamp(center+32,lo,hi),b=clamp(center-32,lo,hi);
@@ -18,7 +76,7 @@
        stamps.push({...only,x,y});
      }else{
        const obj=groupArt22();cx=obj.cx;cy=obj.cy;
-       if(motifData.length>=56)throw Error('group limit');
+       if(motifData.length>=built22+40)throw Error('group limit');
        k=registerGroup22(obj);
        scale=Math.min(100,596/Math.max(obj.w,obj.h)*100);
        stamps.push({k,x:offset23(cx,obj.w*scale/200),y:offset23(cy,obj.h*scale/200),angle:0,scale,arrangement:'single',repeatCount:1});
@@ -92,9 +150,10 @@
    loadBefore26(obj);refreshPreset26();
  };
  // Hide only the last four choices; indices remain stable for existing project files.
- themeButtons22.forEach((b,i)=>{if(i>=12)b.classList.add('hiddenMotif26');});
- $('known19').querySelectorAll('input').forEach(e=>{if(+e.value>=12)e.closest('label').classList.add('hiddenMotif26');});
+ themeButtons22.forEach((b,i)=>{if(!byRef34.has(i))b.classList.add('hiddenMotif26');});
+ $('known19').querySelectorAll('input').forEach(e=>{if(!byRef34.has(+e.value))e.closest('label').classList.add('hiddenMotif26');});
  guideTheme22.textContent='先選主題，綠框表示推薦紋樣。';
+ $('motifs').before(Object.assign(document.createElement('p'),{className:'small',textContent:'圖案與共用中國紋樣參考紙的 23 款相同；點選紋樣可查看建議位置圖。'}));
  identity19.querySelector('.names25').hidden=true;
  identity19.querySelector('label').firstChild.textContent='班別（選填） ';
  identity19.querySelectorAll('label')[1].firstChild.textContent='枱號（選填） ';
