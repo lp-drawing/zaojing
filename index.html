@@ -1268,18 +1268,9 @@ progressObs8();
  // V20: automatic corner cells for full four-side borders; 16 motifs.
  function drawEdgeCorner20(s,i,ed,j){
    const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+ed.R+' '+(-ed.R)+')',class:'stamp7'},board);
-   const art=el('g',{transform:'translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/40)+')',fill:'none',stroke:'#263f37','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'},g);
-   if(m.pdfNumber){
-     art.setAttribute('transform','translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/(m.tileHeight||40))+')');
-     if([7,8,9,10,11].includes(m.pdfNumber)){
-       const H=m.tileHeight||40;
-       art.innerHTML='<path d="M0 1H47V'+H+' M0 '+Math.round(H*.26)+'H'+Math.round(48*.74)+'V'+H+' M0 '+Math.round(H*.52)+'H'+Math.round(48*.48)+'V'+H+'" stroke-width="2" />';
-     }else art.innerHTML=m.tile||m.art;
-   }
-   else if(m.name==='卷草紋')art.innerHTML='<path d="M0 23Q24 23 20.4 40 M14 23Q9 8 26 9Q33 20 14 23Z"/>';
-   else if(m.name==='忍冬紋')art.innerHTML='<path d="M0 30Q12 30 12 40 M8 30Q1 12 13 9Q27 10 18 21Q11 19 8 30"/>';
-   else if(m.name==='水波紋')art.innerHTML='<path d="M0 13Q32.4 13 32.4 40 M0 27Q15.6 27 15.6 40"/>';
-   else art.innerHTML=m.tile;
+   // Corner repairs reuse the exact same tile texture as the four side segments.
+   const art=el('g',{transform:'translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/(m.tileHeight||40))+')',fill:'none',stroke:'#263f37','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'},g);
+   art.innerHTML=m.tile||m.art||'';
    el('rect',{x:-h/2,y:-h/2,width:h,height:h,fill:'transparent','data-index':i,'data-hit':'true','data-rot':0,'data-fx':1,'data-fy':1,style:'cursor:grab'},g);
    if(i===activeStamp)el('rect',{x:-h/2-1,y:-h/2-1,width:h+2,height:h+2,fill:'none',stroke:'#a37c40','stroke-width':1.2,'stroke-dasharray':'4 3','pointer-events':'none','data-selection':'true'},g);
  }
