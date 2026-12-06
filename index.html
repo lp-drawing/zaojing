@@ -1267,7 +1267,7 @@ progressObs8();
 
  // V20: automatic corner cells for full four-side borders; 16 motifs.
  function drawEdgeCorner20(s,i,ed,j){
-   const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+(ed.R-h/2)+' '+(-ed.R+h/2)+')',class:'stamp7'},board);
+   const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+ed.R+' '+(-ed.R)+')',class:'stamp7'},board);
    // Corner repairs reuse the exact same tile texture as the four side segments.
    const art=el('g',{transform:'translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/(m.tileHeight||40))+')',fill:'none',stroke:'#263f37','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'},g);
    art.innerHTML=m.tile||m.art||'';
@@ -1281,7 +1281,7 @@ progressObs8();
    const n=clamp(Math.round((2*R)/preferred-40/48),1,48);
    const w=2*R/(1+40/(48*n)),h=w/n*40/48;
    // Each side ends at the corner-cell boundary, avoiding four-way overlap.
-   return {f,R,w:Math.max(1,2*(R-h)),h,n,inset,corner:true};
+   return {f,R,w:Math.max(1,2*R-h),h,n,inset,corner:true};
  };
  const extra20=[
   {name:'蓮蓬紋',art:'<path d="M-30 -16Q-39 -38 0 -42Q39 -38 30 -16Q19 9 7 16L7 45H-7V16Q-19 9 -30 -16Z M-30 -16Q0 0 30 -16 M-22 1Q0 19 22 1"/><ellipse cx="0" cy="-23" rx="30" ry="14"/><circle cx="-15" cy="-24" r="4"/><circle cx="0" cy="-30" r="4"/><circle cx="15" cy="-24" r="4"/><circle cx="0" cy="-18" r="4"/>',meaning:'蓮蓬是蓮的果實，藉水生植物呼應以水制火的祈願。',use:'避火祈安；井心、四角。'},
@@ -1630,8 +1630,8 @@ progressObs8();
       const R=Math.min(286-h/2,frame.r+Math.min(space*.48,Math.max(h/2+3,Math.abs(st.inset??25))));
       // Recompute the full border, not a short segment scaled from the inner frame.
       // Reserve exactly one square corner cell at each end of every side.
-      const n=Math.max(1,Math.min(48,Math.round((2*R-2*h)/Math.max(4,h*48/40))));
-      return {...q,R,w:2*(R-h),h,n,inset:-(R-frame.r),corner:coverage(st)>=100};
+      const n=Math.max(1,Math.min(48,Math.round((2*R-h)/Math.max(4,h*48/40))));
+      return {...q,R,w:Math.max(1,2*R-h),h,n,inset:-(R-frame.r),corner:coverage(st)>=100};
     };
     const oldRot=updateRotation;
     updateRotation=function(){oldRot();const st=stamps[activeStamp],on=st?.edgeSide28==='outside';document.getElementById('edgeInside28').classList.toggle('active',!on);document.getElementById('edgeOutside28').classList.toggle('active',on);};
