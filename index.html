@@ -1267,7 +1267,7 @@ progressObs8();
 
  // V20: automatic corner cells for full four-side borders; 16 motifs.
  function drawEdgeCorner20(s,i,ed,j){
-   const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+ed.R+' '+(-ed.R)+')',class:'stamp7'},board);
+   const h=ed.h,m=motifData[s.k],g=el('g',{transform:'translate(300 300) rotate('+(ed.f.a+j*90)+') translate('+(ed.R-h/2)+' '+(-ed.R+h/2)+')',class:'stamp7'},board);
    // Corner repairs reuse the exact same tile texture as the four side segments.
    const art=el('g',{transform:'translate('+(-h/2)+' '+(-h/2)+') scale('+(h/48)+' '+(h/(m.tileHeight||40))+')',fill:'none',stroke:'#263f37','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'},g);
    art.innerHTML=m.tile||m.art||'';
