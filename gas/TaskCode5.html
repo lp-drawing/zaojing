@@ -1,7 +1,7 @@
 <script type="text/plain" id="taskCode5">   const validated=groupData.map(g=>({w:+g.w,h:+g.h,art:safeSVG22(g.art),kinds:g.kinds}));if(validated.some(g=>!Number.isFinite(g.w)||!Number.isFinite(g.h)||g.w<1||g.h<1||g.w>900||g.h>900))throw Error('bad group');
    cancelGroup22();motifData.splice(built22);meanings.splice(built22);knowledge6.splice(built22);validated.forEach(registerGroup22);knowledgeKey6=-1;
    const c=obj.class22||{};screenshotData19=typeof c.screenshot==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.screenshot)&&c.screenshot.length<16000000?c.screenshot:'';
-   importedKinds19=new Set((Array.isArray(c.kinds)?c.kinds:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<built22));$('known19').querySelectorAll('input').forEach(e=>e.checked=importedKinds19.has(+e.value));$('class19').value=String(c.className||'').slice(0,12);$('table19').value=String(c.table||'').slice(0,12);$('names25').value=String(c.names||'').slice(0,120);guides=c.guides!==false;$('guideButton').textContent=guides?'隱藏輔助線':'顯示輔助線';
+   importedKinds19=new Set((Array.isArray(c.kinds)?c.kinds:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<built22));$('known19').querySelectorAll('input').forEach(e=>e.checked=importedKinds19.has(+e.value));$('class19').value=String(c.className||'').slice(0,24);$('table19').value=String(c.table||'').slice(0,40);$('names25').value=String(c.names||'').slice(0,120);guides=c.guides!==false;$('guideButton').textContent=guides?'隱藏輔助線':'顯示輔助線';
    load22(obj);const br=obj.brush22||{};if([...$('brushType22').options].some(o=>o.value===br.type))$('brushType22').value=br.type;if(Number.isFinite(br.size)){$('brushSize').value=clamp(br.size,1,100);$('brushSize').dispatchEvent(new Event('input'));}if(/^#[0-9a-f]{6}$/i.test(br.color||'')){$('paintColor').value=br.color;selectColor();}recommendations22();refreshSimple19();
  };
  // Reopen individual painting. Keep draft save optional and separate from PNG submission.
@@ -153,10 +153,10 @@
  themeButtons22.forEach((b,i)=>{if(!byRef34.has(i))b.classList.add('hiddenMotif26');});
  $('known19').querySelectorAll('input').forEach(e=>{if(!byRef34.has(+e.value))e.closest('label').classList.add('hiddenMotif26');});
  guideTheme22.textContent='先選主題，綠框表示推薦紋樣。';
- $('motifs').before(Object.assign(document.createElement('p'),{className:'small',textContent:'圖案與共用中國紋樣參考紙的 23 款相同；點選紋樣可查看建議位置圖。'}));
+ $('motifs').before(Object.assign(document.createElement('p'),{className:'small',textContent:'點選紋樣可查看文化寓意及建議位置。'}));
  identity19.querySelector('.names25').hidden=true;
- identity19.querySelector('label').firstChild.textContent='班別（選填） ';
- identity19.querySelectorAll('label')[1].firstChild.textContent='枱號（選填） ';
+ identity19.querySelector('label').firstChild.textContent='班別學號 ';
+ identity19.querySelectorAll('label')[1].firstChild.textContent='枱號／姓名 ';
  export3button.textContent='下載成果 PNG（隨時可下載）';
  const css26=document.createElement('style');css26.textContent=`
  #geometry26 #layers,#geometry26 .tools,#geometry26 #feedback,#geometry26 #lesson9,#classIdentity19 .names25,.hiddenMotif26{display:none!important}
@@ -179,13 +179,13 @@
   const clone=board.cloneNode(true);clone.querySelectorAll('[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width','600');clone.setAttribute('height','600');const svg=new XMLSerializer().serializeToString(clone);
   let png='',url;try{url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});const c=document.createElement('canvas');c.width=c.height=1000;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,1000);ctx.drawImage(img,0,0,1000,1000);png=c.toDataURL('image/png');}catch(_){}finally{if(url)URL.revokeObjectURL(url);}
   const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
-  return {requestId,project,svg,png,meta:{className:$('class19').value,table:$('table19').value,theme:themeValue6(),preset:presets26.find(p=>p.id===preset26)?.name||'',method:method26==='nested'?'套疊':method26==='layered'?'層疊':'',motifCount:kinds19().length}};
+  return {requestId,project,svg,png,meta:{className:($('class19').value.trim().match(/^\d+[A-Za-z]+/)||[$('class19').value.trim()])[0].toUpperCase(),table:$('table19').value,theme:themeValue6(),preset:presets26.find(p=>p.id===preset26)?.name||'',method:method26==='nested'?'套疊':method26==='layered'?'層疊':'',motifCount:kinds19().length}};
  };refreshSimple19();
 
  // V29: five separate learning tasks; retain the V27 motif and geometry engines.
  window.zaojingInitStage='V27-GAS R1: five tasks';
  document.title='小小古建築師｜V27-GAS R1';
- version22.textContent='｜V27-GAS R1・12款紋樣';
+ version22.textContent='｜V27-GAS R3.5・32款紋樣';
  $('navObserve').textContent='01 建築觀察';
  preNav12.textContent='02 個人構圖初探';
  $('navDesign').textContent='03 選擇幾何構圖';
@@ -208,7 +208,7 @@
  // Task 03: both choices are explicit; never change the personal practice board.
  // Task 04: culture information lives below the motif catalog, independently of selection controls.
  motifs7.querySelector('h2').textContent='任務四｜加入文化元素';
- guideTheme22.before(document.createTextNode('選擇主題後才可加入紋樣；共有 12 款。'));
+
  $('motifs').after(knowledgePanel6);knowledgePanel6.hidden=false;
  export3button.textContent='下載成果 PNG';
  // Task 05: preserve all painting tools and use the task 04 artwork as the initial line drawing.
@@ -322,6 +322,90 @@
    const requestId=crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
    return {requestId,project,svg,png,meta:{className:(code.match(/^\d+[A-Za-z]+/)||[code])[0],table:'',theme:'任務五｜'+code+' '+name+'｜'+(themeValue6()||'個人上色'),preset:presets26.find(p=>p.id===preset26)?.name||'',method:method26==='nested'?'套疊':method26==='layered'?'層疊':'',motifCount:kinds19().length}};
  };
+ // R3.5: equal-scale polygon borders.  Corner motifs use the same complete
+ // repeat cell, rotated along the angle bisector; no non-uniform transform.
+ function polygonEdgeLayout40(s){
+   const m=motifData[s.k],f=frameFor2(s);if(!m?.tile||!f)return null;
+   const sides=f.l.type==='oct'?8:4,halfTurn=Math.PI/sides,angle=halfTurn*180/Math.PI;
+   const ratio=(m.tileHeight||40)/48,preferred=Math.max(.1,m.unit*scaleOf(s)/100);
+   const offset=Number.isFinite(s.edgeOffset)?s.edgeOffset:-Math.abs(s.inset??25),outside=offset>=0;
+   const fraction=clamp(coverage(s)/100,.3,1),full=fraction>=.999;
+   const apothem=f.r,vertexFactor=Math.max(...Array.from({length:sides},(_,i)=>{
+     const a=rad(f.a-90+angle+i*360/sides);return Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))/Math.cos(halfTurn);
+   }));
+   // Reserve the projection of the complete bisector-rotated corner cell
+   // at both ends of each straight side. The cell and side use equal scales.
+   const cornerProjection=(Math.cos(halfTurn)+ratio*Math.sin(halfTurn))/2;
+   let best=null;
+   for(let n=1;n<=64;n++){
+     const unitPerR=2*Math.tan(halfTurn)*fraction/(n+2*cornerProjection*fraction);
+     const diagPerR=unitPerR*Math.hypot(1,ratio)/2;
+     if(diagPerR>=.95)continue;
+     // The whole artwork stays in the frame's chosen side and on canvas.
+     const canvasLimit=296/(vertexFactor+diagPerR);
+     let minR=5,maxR=canvasLimit;
+     if(outside)minR=Math.max(minR,(apothem+2)/(1-diagPerR));
+     else maxR=Math.min(maxR,(apothem-8)/(1+diagPerR));
+     if(maxR<minR)continue;
+     const targetR=apothem+offset,R=clamp(targetR,minR,maxR),u=unitPerR*R;
+     const score=Math.abs(Math.log(u/preferred))+Math.abs(R-targetR)/Math.max(25,apothem)*.8;
+     if(!best||score<best.score)best={score,f,R,w:u*n,h:u*ratio,n,inset:Math.abs(R-apothem),corner:full,sides,unit:u,offset:R-apothem};
+   }
+   return best;
+ }
+ function drawPolygonEdge40(s,i,ed){
+   const turn=360/ed.sides,sideHalf=ed.R*Math.tan(Math.PI/ed.sides);
+   for(let j=0;j<ed.sides;j++){
+     const base='translate(300 300) rotate('+(ed.f.a+j*turn)+')';
+     drawStamp2(s,i,base+' translate(0 '+(-ed.R)+')',ed.w,ed.h,ed.n,[0,1,1]);
+     if(ed.corner)drawStamp2(s,i,base+' translate('+sideHalf+' '+(-ed.R)+') rotate('+(turn/2)+')',ed.unit,ed.h,1,[0,1,1]);
+   }
+ }
+ const edgeChoice40=document.createElement('div');edgeChoice40.className='bar';edgeChoice40.innerHTML='<button type="button" data-side="inside">框內</button><button type="button" data-side="outside">框外</button>';
+ $('edgeFrame').after(edgeChoice40);
+ const edgeOffsetLabel40=document.querySelector('label[for="edgeInset"]');if(edgeOffsetLabel40)edgeOffsetLabel40.textContent='距離';
+ edgeChoice40.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   const s=stamps[activeStamp];if(!s||mode(s)!=='edge')return;
+   const sign=b.dataset.side==='inside'?-1:1;
+   linked2(s).forEach(t=>t.edgeOffset=sign*Math.max(8,Math.abs(t.edgeOffset??t.inset??25)));render();
+ });
+ $('edgeInset').oninput=e=>{const s=stamps[activeStamp];if(!s)return;linked2(s).forEach(t=>{t.edgeOffset=(Number(t.edgeOffset??-Math.abs(t.inset??25))>=0?1:-1)*Number(e.target.value);});render();};
+ arrange.querySelector('[data-mode="edge"]').textContent='四邊／八邊重複';
+ const oldRotate40=updateRotation2;
+ updateRotation2=function(){
+   oldRotate40();const s=stamps[activeStamp];if(!s||mode(s)!=='edge')return;
+   const ed=edgeLayout2(s);if(!ed)return;
+   const outside=(s.edgeOffset??-Math.abs(s.inset??25))>=0;
+   edgeChoice40.querySelectorAll('button').forEach(b=>{const yes=b.dataset.side===(outside?'outside':'inside');b.classList.toggle('active',yes);b.setAttribute('aria-pressed',String(yes));});
+   $('edgeInset').min=2;$('edgeInset').max=90;$('edgeInset').value=Math.min(90,Math.abs(s.edgeOffset??s.inset??25));
+   $('insetValue').textContent=(outside?'外 ':'內 ')+Math.round(ed.inset);
+   $('repeatValue').textContent=coverage(s)+'%｜'+ed.n+' 單元／邊';
+   $('repeatHelp').textContent='全覆蓋時在每個轉角使用同款、同尺寸的完整紋樣，等比旋轉；不拉伸。框外空間不足時自動縮小。';
+ };
+ // Prevent false collision vetoes between cells of the same polygon border.
+ overlaps9=function(ids){const b=boxes9();let n=0;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++)if(b[i].i!==b[j].i&&(ids.has(b[i].i)||ids.has(b[j].i))&&overlap9(b[i].p,b[j].p))n++;return n;};
+ // Match the supplied example: picture left, meaning center, location right.
+ const style40=document.createElement('style');style40.textContent=`
+ #motifs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+ #motifs button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:100%;height:auto!important;min-height:86px!important;padding:3px 2px!important;line-height:1.15!important;font-size:14px!important;white-space:normal!important;overflow-wrap:anywhere;border:1px solid #b6c7bf!important;background:#fff!important;gap:2px!important}
+ #motifs button img{width:100%!important;max-width:94px;height:54px!important;flex:0 0 54px!important;object-fit:contain}
+ #motifs button.theme-match22{border:2px solid #32765c!important;background:#edf6ee!important}
+ #motifs button.active{outline:2px solid #a37c40;outline-offset:1px}
+ #motifs .recommended22{display:none!important}
+ #knowledge6{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px}
+ #knowledge6 .knowledgePreview6{grid-column:1;grid-row:1;width:76px;height:76px;float:none;margin:0}
+ #knowledge6 .knowledgeWords40{grid-column:2;grid-row:1;min-width:0}
+ #knowledge6 .knowledgeWords40 strong{font-size:15px}
+ #knowledge6 .knowledgeWords40 p{font-size:14px;line-height:1.35;margin:2px 0}
+ #knowledge6 .positionIcons34{grid-column:3;grid-row:1;margin:0;max-width:100px;align-items:start;justify-content:flex-end;clear:none}
+ #knowledge6 .positionIcon34{min-width:34px;font-size:11px}
+ #knowledge6 .positionIcon34 svg{width:34px;height:34px}
+ #knowledge6>strong,#knowledge6>p{grid-column:1/-1}
+ #edgeOptions .bar button.active{border:2px solid #32765c;background:#edf6ee}
+ @media(max-width:750px){#motifs button{font-size:12px!important;min-height:76px!important}#motifs button img{height:46px!important;flex-basis:46px!important}#knowledge6{grid-template-columns:60px minmax(0,1fr) auto;gap:5px}#knowledge6 .knowledgePreview6{width:60px;height:60px}#knowledge6 .knowledgeWords40 p{font-size:13px}#knowledge6 .positionIcons34{max-width:72px}}
+ `;document.head.append(style40);
+ recommendations22();refreshSimple19();render();
+
  window.zaojingPhotoWarnings=photoWarnings30.slice();
  window.zaojingBuild='V27-GAS R1';
  window.zaojingInitStage='ready';nav3.hidden=false;nav3.textContent='04 紋樣設計';document.documentElement.removeAttribute('data-prestudy10');
