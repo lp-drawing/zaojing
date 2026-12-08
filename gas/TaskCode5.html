@@ -140,7 +140,7 @@
  const refresh26=refreshSimple19;refreshSimple19=function(){refresh26();if(step7==='motifs'){progress19.textContent='已用紋樣：'+kinds19().length+' 款｜可隨時下載 PNG';export3button.disabled=exportBusy19;}if(step7==='geometry')refreshPreset26();};
  const geometryBefore26=geometryReady19;geometryReady19=function(){return step7==='geometry'?!!getLayers26(preset26,method26):geometryBefore26();};
  go3.onclick=()=>{if(getLayers26(preset26,method26)){const actual=getLayers26(preset26,method26);if(!sameLayers26(layers,actual)){layers.splice(0,layers.length,...actual);buildLayers();render();}switchPage('motifs');}};
- nav3.onclick=()=>{if(!getLayers26(preset26,method26)&&step7!=='motifs'&&!stamps.length&&!screenshotData19){switchPage('geometry');refreshPreset26();$('presetStatus26').textContent='請先選擇任務 03 的構圖款式及排列方式，再進入任務 04。';return;}const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
+ nav3.onclick=()=>{if(!getLayers26(preset26,method26)&&step7!=='motifs'&&!stamps.length&&!screenshotData19&&!layers.some(l=>Number.isFinite(l.stroke))){switchPage('geometry');refreshPreset26();$('presetStatus26').textContent='請先選擇任務 03 的構圖款式及排列方式，再進入任務 04。';return;}const prev=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=prev;}};
  const makeBefore26=makeProject8;makeProject8=function(){const d=makeBefore26();d.preset26={id:preset26,method:method26};return d;};
  const loadBefore26=loadProjectData;loadProjectData=function(obj){
    if(obj?.kind==='zaojing-personal-prestudy'||PRESTUDY10)return loadBefore26(obj);
@@ -185,7 +185,7 @@
  // V29: five separate learning tasks; retain the V27 motif and geometry engines.
  window.zaojingInitStage='V27-GAS R1: five tasks';
  document.title='小小古建築師｜V27-GAS R1';
- version22.textContent='｜V27-GAS R3.7・39款紋樣';
+ version22.textContent='｜V27-GAS R3.8・50款紋樣';
  $('navObserve').textContent='01 建築觀察';
  preNav12.textContent='02 個人構圖初探';
  $('navDesign').textContent='03 選擇幾何構圖';
@@ -329,7 +329,7 @@
    const sides=f.l.type==='oct'?8:4,halfTurn=Math.PI/sides,angle=halfTurn*180/Math.PI;
    const ratio=(m.tileHeight||40)/48,preferred=Math.max(.1,m.unit*scaleOf(s)/100);
    const offset=Number.isFinite(s.edgeOffset)?s.edgeOffset:-Math.abs(s.inset??25),outside=offset>=0;
-   const fraction=clamp(coverage(s)/100,.3,1),full=fraction>=.999;
+   const fraction=clamp(coverage(s)/100,.3,1),full=fraction>=.999,onBand=s.edgeOnBand38===true&&Number.isFinite(f.l.stroke)&&f.l.stroke>=8;
    const apothem=f.r,vertexFactor=Math.max(...Array.from({length:sides},(_,i)=>{
      const a=rad(f.a-90+angle+i*360/sides);return Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))/Math.cos(halfTurn);
    }));
@@ -337,24 +337,25 @@
    // at both ends of each straight side. The cell and side use equal scales.
    const cornerProjection=(Math.cos(halfTurn)+ratio*Math.sin(halfTurn))/2;
    let best=null;
-   for(let n=1;n<=64;n++){
+   for(let n=1;n<=(onBand?256:64);n++){
      const unitPerR=2*Math.tan(halfTurn)*fraction/(n+2*cornerProjection*fraction);
      const diagPerR=unitPerR*Math.hypot(1,ratio)/2;
      if(diagPerR>=.95)continue;
      // The whole artwork stays in the frame's chosen side and on canvas.
      const canvasLimit=296/(vertexFactor+diagPerR);
      let minR=5,maxR=canvasLimit;
-     if(outside)minR=Math.max(minR,(apothem+2)/(1-diagPerR));
+     if(onBand){if(apothem>canvasLimit||diagPerR*apothem>f.l.stroke/2-1)continue;minR=maxR=apothem;}
+     else if(outside)minR=Math.max(minR,(apothem+2)/(1-diagPerR));
      else maxR=Math.min(maxR,(apothem-8)/(1+diagPerR));
      if(maxR<minR)continue;
      const targetR=apothem+offset,R=clamp(targetR,minR,maxR),u=unitPerR*R;
      const score=Math.abs(Math.log(u/preferred))+Math.abs(R-targetR)/Math.max(25,apothem)*.8;
      if(!best||score<best.score)best={score,f,R,w:u*n,h:u*ratio,n,inset:Math.abs(R-apothem),corner:full,sides,unit:u,offset:R-apothem};
    }
-   return best;
+   return best|| (onBand?polygonEdgeLayout40({...s,edgeOnBand38:false}):null);
  }
  // R3.6: explicit corner treatment. Existing saved borders retain their original corner mode.
- function cornerMode41(s){return s.edgeCornerMode==='decor'?'decor':s.edgeCornerMode==='seam'&&[2,18,19].includes(s.k)?'seam':'same';}
+ function cornerMode41(s){return s.edgeCornerMode==='decor'?'decor':s.edgeCornerMode==='seam'&&[2,18,19].includes(s.k)?'seam':[27,28].includes(s.k)&&(s.edgeCornerMode==='aligned'||!s.edgeCornerMode)?'aligned':'same';}
  function cornerMotif41(s){const k=Number.isInteger(s.edgeCornerMotif)?s.edgeCornerMotif:0;return k>=0&&k<built22&&motifData[k]&&!motifData[k].tile&&k!==s.k?k:null;}
  function cornerKinds41(s){if(!s)return [];const k=cornerMotif41(s);return mode(s)==='edge'&&coverage(s)>=99.9&&cornerMode41(s)==='decor'&&k!==null?[k]:[];}
  // Continuous, closed Greek-key fret: each unit has matching start/end
@@ -415,8 +416,33 @@
  function petalCorner37(ed){
    return {scale:.84,shift:-ed.h*.2*(1/Math.cos(Math.PI/ed.sides)-.84)};
  }
+ function chainLayout38(ed,k){
+   const ratio=ed.h/ed.unit,half=ed.R*Math.tan(Math.PI/ed.sides),pitch=2*half/(ed.n+1);
+   const unit=Math.min(ed.unit,pitch*(k===27?.86:.96));
+   return {pitch,unit,h:unit*ratio,half};
+ }
+ function drawAligned38(s,i,ed){
+   const c=chainLayout38(ed,s.k),turn=360/ed.sides;
+   for(let j=0;j<ed.sides;j++){
+     const angle=ed.f.a+j*turn,base='translate(300 300) rotate('+angle+')';
+     for(let k=1;k<=ed.n+1;k++){
+       const x=-c.half+k*c.pitch;
+       if(s.k===28){
+         // Join circle rims with a straight segment on each edge; the corner
+         // coin is centred on the shared vertex and its square hole stays upright.
+         const g=el('g',{transform:base+' translate(0 '+(-ed.R)+')',class:'stamp7'},board),art=el('g',{'pointer-events':'none',fill:'none',stroke:'#263f37','stroke-width':Math.max(.15,c.unit*.036)},g);
+         const r=c.unit*17/48;
+         el('path',{d:'M'+(x-c.pitch+r)+' 0H'+(x-r)},art);
+         const coin=el('g',{transform:'translate('+x+' 0) rotate('+(-angle)+')'},art);
+         el('circle',{r},coin);el('circle',{r:c.unit*13/48},coin);const q=c.unit*5/48;el('rect',{x:-q,y:-q,width:2*q,height:2*q},coin);
+         el('rect',{x:x-c.unit/2,y:-c.h/2,width:c.unit,height:c.h,fill:'transparent','data-index':i,'data-hit':'true','data-rot':0,'data-fx':1,'data-fy':1,style:'cursor:grab'},g);
+         if(i===activeStamp)el('rect',{x:x-c.unit/2-1,y:-c.h/2-1,width:c.unit+2,height:c.h+2,fill:'none',stroke:'#a37c40','stroke-width':1,'stroke-dasharray':'4 3','data-selection':'true','pointer-events':'none'},g);
+       }else drawStamp2(s,i,base+' translate('+x+' '+(-ed.R)+')',c.unit,c.h,1,[0,1,1]);
+     }
+   }
+ }
  function drawPolygonEdge40(s,i,ed){
-   const treatment=cornerMode41(s);if(ed.corner&&treatment==='seam'){drawFret41(s,i,ed);return;}
+   const treatment=cornerMode41(s);if(ed.corner&&treatment==='aligned'){drawAligned38(s,i,ed);return;}if(ed.corner&&treatment==='seam'){drawFret41(s,i,ed);return;}
    const turn=360/ed.sides,sideHalf=ed.R*Math.tan(Math.PI/ed.sides);
    const squareFret=ed.corner&&treatment==='same'&&ed.sides===4&&[2,18,19].includes(s.k);
    const petal=ed.corner&&treatment==='same'&&s.k===4;
@@ -445,15 +471,15 @@
      }
    }
  }
- const edgeChoice40=document.createElement('div');edgeChoice40.className='bar';edgeChoice40.innerHTML='<button type="button" data-side="inside">框內</button><button type="button" data-side="outside">框外</button>';
+ const edgeChoice40=document.createElement('div');edgeChoice40.className='bar';edgeChoice40.innerHTML='<button type="button" data-side="inside">框內</button><button type="button" data-side="outside">框外</button><button type="button" data-side="band">框上</button>';
  $('edgeFrame').after(edgeChoice40);
  const cornerBox41=document.createElement('div');cornerBox41.id='cornerBox41';
- cornerBox41.innerHTML='<label for="cornerMode41">轉角處理</label><select id="cornerMode41" class="edge-select"><option value="same">同款角飾（原有）</option><option value="seam">連續接合（回紋系列）</option><option value="decor">自選角飾</option></select><div id="cornerDecor41" hidden><label for="cornerMotif41">選擇小紋樣（所有轉角）</label><div class="cornerPick41"><img id="cornerPreview41" alt=""><select id="cornerMotif41" class="edge-select"><option value="-1">留空，手動加入</option></select></div></div><p id="cornerHint41" class="small" aria-live="polite"></p>';
+ cornerBox41.innerHTML='<label for="cornerMode41">轉角處理</label><select id="cornerMode41" class="edge-select"><option value="same">同款角飾（斜角）</option><option value="aligned">整齊接合（方勝／錢紋）</option><option value="seam">連續接合（回紋系列）</option><option value="decor">自選角飾</option></select><div id="cornerDecor41" hidden><label for="cornerMotif41">選擇小紋樣（所有轉角）</label><div class="cornerPick41"><img id="cornerPreview41" alt=""><select id="cornerMotif41" class="edge-select"><option value="-1">留空，手動加入</option></select></div></div><p id="cornerHint41" class="small" aria-live="polite"></p>';
  edgeChoice40.after(cornerBox41);
  motifData.forEach((m,i)=>{if(i<built22&&m&&!m.tile)$('cornerMotif41').add(new Option(m.name,i));});
  const cornerSelect41=$('cornerMode41'),decoSelect41=$('cornerMotif41');
  cornerSelect41.onchange=()=>{const s=stamps[activeStamp];if(!s||mode(s)!=='edge')return;const value=cornerSelect41.value;
-   if(value==='seam'&&![2,18,19].includes(s.k))return;
+   if(value==='seam'&&![2,18,19].includes(s.k)||value==='aligned'&&![27,28].includes(s.k))return;
    linked2(s).forEach(t=>{t.edgeCornerMode=value;if(value!=='same')t.coverage=100;});render();
  };
  decoSelect41.onchange=()=>{const s=stamps[activeStamp];if(!s||mode(s)!=='edge')return;linked2(s).forEach(t=>t.edgeCornerMotif=Number(decoSelect41.value));render();};
@@ -463,8 +489,9 @@
  const edgeOffsetLabel40=document.querySelector('label[for="edgeInset"]');if(edgeOffsetLabel40)edgeOffsetLabel40.textContent='距離';
  edgeChoice40.querySelectorAll('button').forEach(b=>b.onclick=()=>{
    const s=stamps[activeStamp];if(!s||mode(s)!=='edge')return;
-   const sign=b.dataset.side==='inside'?-1:1;
-   linked2(s).forEach(t=>t.edgeOffset=sign*Math.max(8,Math.abs(t.edgeOffset??t.inset??25)));render();
+   const onBand=b.dataset.side==='band',sign=b.dataset.side==='inside'?-1:1;
+   if(onBand&&!(frameFor2(s)?.l.stroke>=8))return;
+   linked2(s).forEach(t=>{t.edgeOnBand38=onBand;t.edgeOffset=onBand?0:sign*Math.max(8,Math.abs(t.edgeOffset??t.inset??25));});render();
  });
  $('edgeInset').oninput=e=>{const s=stamps[activeStamp];if(!s)return;linked2(s).forEach(t=>{t.edgeOffset=(Number(t.edgeOffset??-Math.abs(t.inset??25))>=0?1:-1)*Number(e.target.value);});render();};
  arrange.querySelector('[data-mode="edge"]').textContent='四邊／八邊重複';
@@ -472,17 +499,17 @@
  updateRotation2=function(){
    oldRotate40();const s=stamps[activeStamp];if(!s||mode(s)!=='edge')return;
    const ed=edgeLayout2(s);if(!ed)return;
-   const outside=(s.edgeOffset??-Math.abs(s.inset??25))>=0;
-   edgeChoice40.querySelectorAll('button').forEach(b=>{const yes=b.dataset.side===(outside?'outside':'inside');b.classList.toggle('active',yes);b.setAttribute('aria-pressed',String(yes));});
+   const onBand=s.edgeOnBand38===true&&ed.f.l.stroke>=8&&Math.abs(ed.offset)<.01,outside=(s.edgeOffset??-Math.abs(s.inset??25))>=0;
+   edgeChoice40.querySelectorAll('button').forEach(b=>{const yes=b.dataset.side===(onBand?'band':outside?'outside':'inside');b.disabled=b.dataset.side==='band'&&!(ed.f.l.stroke>=8);b.classList.toggle('active',yes);b.setAttribute('aria-pressed',String(yes));});
    $('edgeInset').min=2;$('edgeInset').max=90;$('edgeInset').value=Math.min(90,Math.abs(s.edgeOffset??s.inset??25));
-   $('insetValue').textContent=(outside?'外 ':'內 ')+Math.round(ed.inset);
+   $('edgeInset').disabled=onBand;$('insetValue').textContent=onBand?'框上':(outside?'外 ':'內 ')+Math.round(ed.inset);
    $('repeatValue').textContent=coverage(s)+'%｜'+ed.n+' 單元／邊';
    const treatment=cornerMode41(s),isFret=[2,18,19].includes(s.k),k=cornerMotif41(s);
-   cornerSelect41.querySelector('[value="seam"]').disabled=!isFret;
+   cornerSelect41.querySelector('[value="seam"]').disabled=!isFret;cornerSelect41.querySelector('[value="aligned"]').disabled=![27,28].includes(s.k);
    cornerSelect41.value=treatment;$('cornerDecor41').hidden=treatment!=='decor';
    decoSelect41.value=k===null?'-1':String(k);
    const preview=$('cornerPreview41');preview.hidden=k===null;if(k!==null){preview.src=motifData[k].src;preview.alt=motifData[k].name;}else preview.removeAttribute('src');
-   $('cornerHint41').textContent=treatment==='seam'?'以連續回紋線條沿框轉彎，所有角位無斷口。':treatment==='decor'?'四邊沿用原紋樣，角位另選小圖案；也可留空自行放置。':isFret?'方框使用同尺寸、同尺度的角位；可選連續接合或另選角飾。':s.k===4?'蓮瓣轉角等比略縮，向框邊微調，轉接更自然。':'獨立紋樣不強行扭曲接合；可另選角飾。';
+   $('cornerHint41').textContent=treatment==='aligned'?'單個紋樣沿同一邊線等距排列，轉角不再重複堆疊。':treatment==='seam'?'以連續回紋線條沿框轉彎，所有角位無斷口。':treatment==='decor'?'四邊沿用原紋樣，角位另選小圖案；也可留空自行放置。':isFret?'方框使用同尺寸、同尺度的角位；可選連續接合或另選角飾。':s.k===4?'蓮瓣轉角等比略縮，向框邊微調，轉接更自然。':'獨立紋樣不強行扭曲接合；可另選角飾。';
    $('repeatHelp').textContent=ed.corner?'100% 覆蓋才會顯示轉角處理；框外空間不足時自動等比縮小。':'目前未全覆蓋；將覆蓋設為 100% 可顯示轉角。';
  };
  // Prevent false collision vetoes between cells of the same polygon border.
@@ -493,6 +520,7 @@
  #motifs button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:100%;height:auto!important;min-height:86px!important;padding:3px 2px!important;line-height:1.15!important;font-size:14px!important;white-space:normal!important;overflow-wrap:anywhere;border:1px solid #b6c7bf!important;background:#fff!important;gap:2px!important}
  #motifs button img{width:100%!important;max-width:94px;height:54px!important;flex:0 0 54px!important;object-fit:contain}
  #motifs button.theme-match22{border:2px solid #32765c!important;background:#edf6ee!important}
+ #motifs button.tilePreview38 img{max-width:none!important;height:64px!important;flex-basis:64px!important;object-fit:contain}
  #motifs button.active{outline:2px solid #a37c40;outline-offset:1px}
  #motifs .recommended22{display:none!important}
  #knowledge6{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px}
@@ -508,6 +536,113 @@
  #edgeOptions .bar button.active{border:2px solid #32765c;background:#edf6ee}
  @media(max-width:750px){#motifs button{font-size:12px!important;min-height:76px!important}#motifs button img{height:46px!important;flex-basis:46px!important}#knowledge6{grid-template-columns:60px minmax(0,1fr) auto;gap:5px}#knowledge6 .knowledgePreview6{width:60px;height:60px}#knowledge6 .knowledgeWords40 p{font-size:13px}#knowledge6 .positionIcons34{max-width:72px}}
  `;document.head.append(style40);
+ // R3.8: independent work slots; active data is stored only once in the cloud
+ // payload, inactive designs and colour works are snapshots, not submissions.
+ const workSlots38={practice:[null,null,null],motifs:[null,null,null],color:[null,null,null]};
+ const workIndex38={practice:0,motifs:0,color:0};let slotBusy38=false;window.zaojingCurrentSlot=task=>workIndex38[task===5?'color':task===4?'motifs':'practice'];
+ const clone38=x=>JSON.parse(JSON.stringify(x));
+ const slotPanels38={};
+ function refreshSlots38(){
+   for(const [task,p] of Object.entries(slotPanels38)){
+     p.querySelectorAll('button').forEach((b,i)=>{const active=workIndex38[task]===i;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.disabled=slotBusy38;b.textContent='作品 '+(i+1)+(active?'（目前）':workSlots38[task][i]?'（已存）':'（空白）');});
+   }
+ }
+ function snapshotPersonal38(){return {layers:clone38(preLayers12),guides:$('preGuide12').checked,touched:preTouched12};}
+ function snapshotDesign38(){const d=clone38(makeProject8());delete d.paint;delete d.student8;delete d.palette7;delete d.brush22;d.step8='motifs';return d;}
+ function snapshotColor38(){const d=makeProject8();return clone38({paint:d.paint||null,student8:d.student8,palette7:d.palette7,brush22:d.brush22});}
+ function blankDesign38(){const d=snapshotDesign38();d.stamps=[];d.groups22=[];d.ref={image:'',opacity:.36};if(d.class22){d.class22.screenshot='';d.class22.kinds=[];}d.culture={theme:'',custom:'',present:[],answers:{}};return d;}
+ function applyPersonal38(d){preLayers12=clone38(d?.layers||preDefault12());$('preGuide12').checked=d?.guides!==false;preTouched12=!!d?.touched;preBuild12();}
+ async function applyColor38(d,loadBlank){
+   const st=d?.student8||{code:$('studentCode8').value,name:$('studentName8').value};for(const [id,key] of [['studentCode8','code'],['studentName8','name'],['colorPlan8','plan'],['colorEffect8','effect'],['colorNote8','note']])$(id).value=st[key]||'';
+   reasonPreview8();if(Array.isArray(d?.palette7)){customPalette7=Array.from({length:8},(_,i)=>/^#[0-9a-f]{6}$/i.test(d.palette7[i]||'')?d.palette7[i]:'');paletteRender7();}const br=d?.brush22||{};if([...$('brushType22').options].some(o=>o.value===br.type))$('brushType22').value=br.type;if(Number.isFinite(br.size)){$('brushSize').value=clamp(br.size,1,100);$('brushSize').dispatchEvent(new Event('input'));}if(/^#[0-9a-f]{6}$/i.test(br.color||'')){$('paintColor').value=br.color;selectColor();}invalidateRegions7();paintReady=false;paintBase=null;paintKey='';resetHistory();ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+   if(d?.paint?.base&&d.paint.image){await readPaintImage(d.paint.base);setPaintBase();await readPaintImage(d.paint.image);paintKey=d.paint.key||'';paintMessage('已載入此作品的上色進度。');}
+   else if(loadBlank)await loadBoardPaint(true);
+ }
+ async function selectSlot38(task,next){
+   if(slotBusy38||window.zaojingSubmitting||step7!==task||next===workIndex38[task])return;
+   const previous=workIndex38[task],bank=workSlots38[task];
+   const snap=task==='practice'?snapshotPersonal38():task==='motifs'?snapshotDesign38():snapshotColor38();
+   const savedPaint=task==='motifs'?snapshotColor38():null;
+   slotBusy38=true;window.zaojingSlotBusy=true;refreshSlots38();
+   try{
+     bank[previous]=snap;const target=bank[next];
+     if(task==='practice')applyPersonal38(target);
+     else if(task==='motifs'){
+       const d=target?clone38(target):blankDesign38(),oldObs={answers:obsAnswers8.slice(),checked:obsChecked8.slice()},oldRead=readFlags11.slice();
+       // A design slot must not overwrite the separate observation or colour work.
+       d.observation8=oldObs;d.step8='geometry';loadProjectData(d);
+       for(let i=0;i<2;i++)readFlags11[i]=oldRead[i];
+       await applyColor38(savedPaint,false);
+       const was=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=was;}
+     }else await applyColor38(target,true);
+     workIndex38[task]=next;bank[next]=null;
+   }catch(e){
+     console.error('Slot switch',e);alert('未能切換作品，將嘗試還原原有作品。');
+     try{if(task==='practice')applyPersonal38(snap);else if(task==='color')await applyColor38(snap,false);else {const d=clone38(snap);d.step8='geometry';loadProjectData(d);await applyColor38(savedPaint,false);const was=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=was;}}}catch(err){console.error(err);}
+   }finally{slotBusy38=false;window.zaojingSlotBusy=false;refreshSlots38();window.dispatchEvent(new Event('zaojing-task-change'));}
+ }
+ function addSlotPanel38(task,anchor){
+   const p=document.createElement('div');p.className='workSlots38';p.setAttribute('aria-label','作品儲存選擇');
+   const t=document.createElement('strong');t.textContent='作品儲存槽（選擇目前編輯／提交的作品）';p.append(t);
+   const bar=document.createElement('div');bar.className='bar';for(let i=0;i<3;i++){const b=document.createElement('button');b.type='button';b.onclick=()=>selectSlot38(task,i);bar.append(b);}p.append(bar);anchor.after(p);slotPanels38[task]=p;
+ }
+ addSlotPanel38('practice',practice12.querySelector('.obshead'));
+ addSlotPanel38('motifs',motifs7.querySelector('h2'));
+ addSlotPanel38('color',colorRoot33.querySelector('h2'));
+ refreshSlots38();
+ const captureBefore38=window.zaojingCaptureDraft,restoreBefore38=window.zaojingRestoreDraft;
+ window.zaojingCaptureDraft=function(){
+   if(slotBusy38)throw Error('正在切換作品，請稍後再儲存');
+   const d=captureBefore38();d.slots38={index:{...workIndex38},banks:{}};
+   for(const task of Object.keys(workSlots38))d.slots38.banks[task]=workSlots38[task].map((v,i)=>i===workIndex38[task]?null:v);
+   return d;
+ };
+ window.zaojingRestoreDraft=async function(d){
+   const saved=d?.slots38;
+   slotBusy38=true;window.zaojingSlotBusy=true;refreshSlots38();
+   try{
+     await restoreBefore38(d);
+     for(const task of Object.keys(workSlots38)){
+       const idx=saved?.index?.[task];workIndex38[task]=Number.isInteger(idx)&&idx>=0&&idx<3?idx:0;
+       const b=saved?.banks?.[task];for(let i=0;i<3;i++)workSlots38[task][i]=i===workIndex38[task]?null:Array.isArray(b)&&b.length===3&&b[i]&&typeof b[i]==='object'?b[i]:null;
+     }
+   }finally{slotBusy38=false;window.zaojingSlotBusy=false;refreshSlots38();}
+ };
+ // Import the editable personal geometry, not an image, into the currently selected 04 slot.
+ const usePre38=document.createElement('button');usePre38.type='button';usePre38.className='primary next';usePre38.textContent='使用這份構圖到任務四 →';preExport13.after(usePre38);
+ usePre38.onclick=()=>{
+   if(slotBusy38||window.zaojingSubmitting)return;
+   if((stamps.length||screenshotData19||refImageData)&&!confirm('目前任務四作品 '+(workIndex38.motifs+1)+' 已有紋樣。確定以此構圖取代？可先到任務四選空白作品槽。'))return;
+   cancelGroup22();cancelStamp();activeStamp=-1;drag=null;stamps.splice(0);layers.splice(0,layers.length,...preLayers12.map(l=>({...l,stroke:preStroke37(l)})));screenshotData19='';refImageData='';$('refPanel').hidden=true;importedKinds19.clear();$('known19').querySelectorAll('input').forEach(e=>e.checked=false);preset26='';method26='';buildLayers();render();
+   const was=restoring9;restoring9=true;try{switchPage('motifs');}finally{restoring9=was;}window.dispatchEvent(new Event('zaojing-task-change'));
+ };
+ // Centre either an already placed single motif or a pending motif chosen in the catalogue.
+ const center38=document.createElement('button');center38.type='button';center38.id='center38';center38.textContent='置中（井心）';quick19.append(center38);
+ center38.onclick=()=>{
+   if(step7!=='motifs'||!themeValue6())return;
+   let s=stamps[activeStamp];
+   if(s&&mode(s)==='single'){s.x=300;s.y=300;}
+   else if(selected>=0&&stamps.length<40){stamps.push({k:selected,x:300,y:300,angle:0,scale:100,arrangement:'single',repeatCount:1});activeStamp=stamps.length-1;}
+   else return;
+   cancelStamp();render();
+ };
+ // A circular band can likewise carry a ring of motifs.
+ const ringBefore38=ringLayout2;
+ ringLayout2=function(s){
+   const f=ringFrameFor(s);if(!s.ringOnBand38||!f||!(f.l.stroke>=8))return ringBefore38(s);
+   const n=clamp(s.ringCount??8,4,24),d=dim2(s,motifData[s.k].tile?1:undefined),R=f.r;
+   const k=Math.min(1,(f.l.stroke/2-1)/(Math.hypot(d.w,d.h)/2),.9*R*Math.sin(Math.PI/n)/(Math.hypot(d.w,d.h)/2));
+   return {f,R,n,w:d.w*k,h:d.h*k,inset:0,gap:0,side:'band'};
+ };
+ const ringBand38=document.createElement('button');ringBand38.type='button';ringBand38.textContent='框上';$('ringOutside').after(ringBand38);
+ ringBand38.onclick=()=>{const s=stamps[activeStamp];if(s&&ringFrameFor(s)?.l.stroke>=8){linked2(s).forEach(t=>t.ringOnBand38=true);render();}};
+ for(const id of ['ringInside','ringOutside']){const b=$(id),prior=b.onclick;b.onclick=()=>{const s=stamps[activeStamp];if(s)linked2(s).forEach(t=>t.ringOnBand38=false);prior();};}
+ const rotateBefore38=updateRotation2;updateRotation2=function(){
+   rotateBefore38();const s=stamps[activeStamp];center38.disabled=step7!=='motifs'||!((s&&mode(s)==='single')||selected>=0);
+   if(s&&mode(s)==='ring'){ringBand38.disabled=!(ringFrameFor(s)?.l.stroke>=8);const on=!!s.ringOnBand38&&!ringBand38.disabled;ringBand38.classList.toggle('active',on);$('ringInset').disabled=on;$('ringMinus6').disabled=on;$('ringPlus6').disabled=on;}
+ };
+ const style38=document.createElement('style');style38.textContent='.workSlots38{margin:8px 0;padding:8px;background:#edf4ef;border:1px solid #b6c7bf;border-radius:8px}.workSlots38 strong{font-size:13px}.workSlots38 .bar{margin:5px 0 0;gap:4px}.workSlots38 button{flex:1;min-width:0;min-height:40px;font-size:13px;padding:4px}.workSlots38 button.active{background:#234b43;color:#fff}#center38{margin:4px 0;min-height:40px;flex:1}';document.head.append(style38);
+
  recommendations22();refreshSimple19();render();
 
  window.zaojingPhotoWarnings=photoWarnings30.slice();

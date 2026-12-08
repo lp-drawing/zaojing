@@ -223,12 +223,12 @@ progressObs8();
  // V22: theme guidance, optional progress files, compact painting tools, repeat a complete arrangement.
  // R3.4: use the complete-drawing column of the shared 23-pattern PDF.
  const ref34=window.zaojingMotifReference;
- if(!Array.isArray(ref34)||ref34.length!==37||new Set(ref34.map(m=>m.id)).size!==37)throw Error('共用中國紋樣資料未完整載入');
+ if(!Array.isArray(ref34)||ref34.length!==48||new Set(ref34.map(m=>m.id)).size!==48)throw Error('共用中國紋樣資料未完整載入');
  const byRef34=new Map(ref34.map(m=>[m.id,m]));
  for(const [id,num,name,meaning,pos] of [[11,31,'菱角紋','菱角是水生植物，可聯繫以水制火的祈願。','四角／環帶'],[14,32,'魚紋','魚與餘諧音，寄託富足有餘的祝願，亦可表現水中生物。','四角／環帶']]){
    const m=motifData[id];m.pdfNumber=num;m.position=pos;byRef34.set(id,{id,num,name,meaning,pos,category:4});knowledge6[id]=[name,meaning,pos];
  }
- function preview34(m){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -52 104 104">'+(m.preview||m.art)+'</svg>');}
+ function preview34(m){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(m.tile?'-2 -2 '+((m.tileWidth||48)+4)+' '+((m.tileHeight||40)+4):'-52 -52 104 104')+'">'+(m.tile||m.preview||m.art)+'</svg>');}
  for(const r of ref34){
    const k=r.id,m={name:r.name,description:r.meaning+'；適合放於'+r.pos+'。',src:preview34(r),pdfNumber:r.num,position:r.pos};
    if(r.tile){m.tile=r.tile;m.unit=r.unit;m.tileHeight=r.tileHeight||40;}else m.art=r.art;
@@ -240,7 +240,7 @@ progressObs8();
  // Retain historical IDs 11 (菱角) and 14 (魚) for older drafts only.
  const palette34=$('motifs'),check34=$('known19');palette34.replaceChildren();check34.replaceChildren();
  motifData.forEach((m,i)=>{
-   const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src=m.src;img.alt='';b.dataset.motifId=String(i);
+   const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src=m.src;img.alt='';b.dataset.motifId=String(i);if(m.tile)b.classList.add('tilePreview38');
    b.append(img,document.createTextNode(m.name));b.onclick=()=>chooseMotif(i);b.style.order=m.pdfNumber||100;palette34.append(b);
    const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.value=i;check.onchange=()=>{if(check.checked)importedKinds19.add(i);else importedKinds19.delete(i);refreshSimple19();};label.append(check,document.createTextNode(m.name));label.style.order=m.pdfNumber||100;check34.append(label);
  });
@@ -273,7 +273,7 @@ progressObs8();
  const cssRef34=document.createElement('style');cssRef34.textContent='#motifs .motifCategory34{grid-column:1/-1;font-size:12px;font-weight:700;color:#234b43;padding:4px 2px 1px;border-bottom:1px solid #cbd8cf}#motifs button{display:flex;align-items:center;justify-content:flex-start;gap:4px;min-height:48px;height:48px;padding:3px 4px;text-align:left;line-height:1.15;overflow:hidden}#motifs button img{width:34px;height:34px;flex:0 0 34px;object-fit:contain}#motifs button:not(.theme-match22){font-size:11px}#motifs button.theme-match22{font-size:11px}#motifs .recommended22{display:inline;color:#246049;font-size:10px;font-weight:700;line-height:1.1;margin-left:2px}#knowledge6 .knowledgePreview6{width:74px;height:74px;display:block;object-fit:contain;flex:0 0 74px;margin:0}#knowledge6 .positionIcons34{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 0}#knowledge6 .positionIcon34{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;min-width:42px}#knowledge6 .positionIcon34 svg{width:44px;height:44px}#knowledge6>strong,#knowledge6>img,#knowledge6>p{vertical-align:top}#knowledge6>img{float:left;margin:0 8px 2px 0}#knowledge6>p{font-size:12px;line-height:1.35;margin:2px 0}#knowledge6 .positionIcons34{clear:both}';document.head.append(cssRef34);
  const compactRef35=document.createElement('style');compactRef35.textContent='#motifs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#motifs .motifCategory34{font-size:13px;padding:3px 2px 1px}#motifs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:70px;height:70px;padding:3px 2px;text-align:center;line-height:1.1;overflow:hidden;white-space:normal}#motifs button img{width:42px;height:42px;flex:0 0 42px;object-fit:contain}#motifs button:not(.theme-match22),#motifs button.theme-match22{font-size:13px;font-weight:600}#motifs .recommended22{display:block;font-size:11px;line-height:1.05;margin:0}.recommended22[hidden]{display:none!important}#knowledge6{display:grid;grid-template-columns:minmax(0,1fr) 92px;column-gap:8px;align-items:start}#knowledge6 .knowledgePreview6{grid-column:2;grid-row:1 / span 4;width:88px;height:88px;margin:0}#knowledge6 .positionIcons34{grid-column:2;grid-row:5;display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin:3px 0 0}#knowledge6 .positionIcon34{font-size:10px;min-width:38px}#knowledge6 .positionIcon34 svg{width:34px;height:34px}#knowledge6>strong,#knowledge6>p{grid-column:1}#knowledge6>p{font-size:14px;line-height:1.3;margin:2px 0}#knowledge6>p:nth-of-type(2){font-size:13px;font-weight:600}#knowledge6>strong{font-size:15px}@media(max-width:850px){#motifs button{min-height:64px;height:64px}#motifs button img{width:36px;height:36px;flex-basis:36px}#motifs button:not(.theme-match22),#motifs button.theme-match22{font-size:12px}#knowledge6{grid-template-columns:minmax(0,1fr) 78px}#knowledge6 .knowledgePreview6{width:74px;height:74px}}';document.head.append(compactRef35);
  theme6.insertBefore(new Option('帝王威儀／皇權象徵','帝王威儀／皇權象徵'),theme6.lastElementChild);
- const built22=39,themeMap22={'以水制火／避火祈安':[0,4,10,11,12,13,22,23,24,31],'祥瑞祝願':[1,9,14,15,17,26,32,33,36,38],'清淨與莊嚴':[0,4,5,7,8,16,24,25,30,35],'秩序與和諧':[2,3,6,8,16,18,19,20,27,34],'帝王威儀／皇權象徵':[1,2,7,9,17,19,36,37]};
+ const built22=50,themeMap22={'以水制火／避火祈安':[0,4,10,11,12,13,24,31,45,46],'祥瑞祝願':[1,9,14,15,26,32,33,38,42,47],'清淨與莊嚴':[0,4,5,7,8,16,24,25,30,35],'秩序與和諧':[2,3,6,8,16,18,19,20,27,34],'帝王威儀／皇權象徵':[2,7,17,36,37,42,47,48,49]};
  const guideTheme22=document.createElement('p');guideTheme22.id='guideTheme22';guideTheme22.className='small';$('motifs').before(guideTheme22);
  const themeButtons22=[...$('motifs').querySelectorAll('button')];
  themeButtons22.forEach((b,i)=>{const tag=document.createElement('span');tag.className='recommended22';tag.textContent='推薦';tag.hidden=true;b.append(tag);});
@@ -344,10 +344,10 @@ progressObs8();
  const beforePage22=switchPage;switchPage=function(p){cancelGroup22();beforePage22(p);recommendations22();groupStatus22();};
  for(const id of ['deleteQuick19','undoQuick19','deleteStamp']){const prior=$(id).onclick;$(id).onclick=function(e){cancelGroup22();return prior.call(this,e);};}
  const previousChoose22=chooseMotif;chooseMotif=function(i){cancelGroup22();previousChoose22(i);};
- const make22=makeProject8;makeProject8=function(){const d=make22();d.motifReferenceVersion=3;d.groups22=motifData.slice(built22).map(m=>({w:m.groupW,h:m.groupH,kinds:m.groupKinds,art:m.art}));d.class22={className:$('class19').value,table:$('table19').value,names:$('names25').value,screenshot:screenshotData19,kinds:[...importedKinds19],guides};d.brush22={type:$('brushType22').value,size:brushSize,color:$('paintColor').value};return d;};
+ const make22=makeProject8;makeProject8=function(){const d=make22();d.motifReferenceVersion=4;d.groups22=motifData.slice(built22).map(m=>({w:m.groupW,h:m.groupH,kinds:m.groupKinds,art:m.art}));d.class22={className:$('class19').value,table:$('table19').value,names:$('names25').value,screenshot:screenshotData19,kinds:[...importedKinds19],guides};d.brush22={type:$('brushType22').value,size:brushSize,color:$('paintColor').value};return d;};
  const load22=loadProjectData;loadProjectData=function(obj){
    if(obj?.kind==='zaojing-personal-prestudy'||PRESTUDY10){load22(obj);return;}
    if(!obj||!Array.isArray(obj.layers)||!Array.isArray(obj.stamps))throw Error('bad project');
-   if(obj.motifReferenceVersion!==3){const oldBuilt=obj.motifReferenceVersion===2?32:obj.motifReferenceVersion===1?25:16;obj={...obj,stamps:obj.stamps.map(s=>s.k>=oldBuilt?{...s,k:s.k+(built22-oldBuilt)}:s),motifReferenceVersion:3};}
+   if(obj.motifReferenceVersion!==4){const oldBuilt=obj.motifReferenceVersion===3?39:obj.motifReferenceVersion===2?32:obj.motifReferenceVersion===1?25:16;obj={...obj,stamps:obj.stamps.map(s=>s.k>=oldBuilt?{...s,k:s.k+(built22-oldBuilt)}:s),motifReferenceVersion:4};}
    const groupData=obj.groups22||[];if(!Array.isArray(groupData)||groupData.length>40||obj.stamps.some(s=>!Number.isInteger(s.k)||s.k<0||s.k>=built22+groupData.length))throw Error('unsupported project');
 </script>

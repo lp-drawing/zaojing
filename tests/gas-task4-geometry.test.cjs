@@ -11,9 +11,9 @@ for(const [,name] of index.matchAll(/include_\('([^']+)'\)/g)){assert(router.inc
 
 let a=code.indexOf(' function polygonEdgeLayout40'),z=code.indexOf(' const edgeChoice40=',a);eval(code.slice(a,z));
 let file=fs.readFileSync('gas/MotifReference.html','utf8'),ref=JSON.parse(file.slice(file.indexOf('['),file.lastIndexOf(']')+1));
-assert.equal(ref.length,37);assert.equal(new Set(ref.map(r=>r.id)).size,37);
+assert.equal(ref.length,48);assert.equal(new Set(ref.map(r=>r.id)).size,48);
 const mapSource=code.match(/themeMap22=(\{[^;]+\});/)[1],themeMap=vm.runInNewContext('('+mapSource+')');
-const visibleIds=new Set([...ref.map(x=>x.id),11,14]);assert.equal(visibleIds.size,39);
+const visibleIds=new Set([...ref.map(x=>x.id),11,14]);assert.equal(visibleIds.size,50);
 for(const [theme,ids] of Object.entries(themeMap)){assert(ids.length>=5&&ids.length<=10,theme);assert.equal(new Set(ids).size,ids.length);for(const id of ids)assert(visibleIds.has(id));}
 let motifData=Object.fromEntries(ref.map(r=>[r.id,r])),f;const frameFor2=()=>f,rad=a=>a*Math.PI/180,scaleOf=s=>s.scale,coverage=s=>s.coverage,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rect=(x,y,w,h,a)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)]);
@@ -34,7 +34,7 @@ for(const m of ref.filter(r=>r.tile))for(const sides of [4,8])for(const angle of
 console.log({count,overlapCount});assert.equal(overlapCount,0);
 
 // R3.6: continuous corner paths and optional same-size independent ornaments.
-const built22=39,mode=s=>s.arrangement||'edge';
+const built22=50,mode=s=>s.arrangement||'edge';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b)=>assert(dist(a,b)<1e-7,JSON.stringify({a,b}));
 function noCross(points){
@@ -97,9 +97,32 @@ for(const k of [2,18,19,4])for(const sides of k===4?[4,8]:[4])for(const angle of
  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert(!overlap(boxes[i],boxes[j]),'corner overlap');
  newCornerChecks++;
 }
-assert.equal(ref.filter(m=>m.category===5).length,7);
+assert.equal(ref.filter(m=>m.category===5).length,10);
 assert.equal(themeMap['帝王威儀／皇權象徵'].includes(36),true);
 assert.equal(themeMap['清淨與莊嚴'].includes(35),true);
 assert(code.includes('stroke:preStroke37(l)'));
 assert(code.includes('obj.motifReferenceVersion===2?32'));
 console.log({newCornerChecks});
+
+// R3.8: exactly 10 in each of 5 visible categories (two historical IDs are synthesized in UI).
+const counts=Array(6).fill(0);
+for(const m of ref)counts[m.category||(m.num<=5?1:m.num<=13?2:m.num<=18?3:4)]++;
+counts[4]+=2;
+assert.deepEqual(counts.slice(1),[10,10,10,10,10]);
+assert(ref.some(m=>m.name==='祥雲紋'));
+assert.equal(cornerMode41({k:27}),'aligned');assert.equal(cornerMode41({k:28}),'aligned');assert.equal(cornerMode41({k:28,edgeCornerMode:'same'}),'same');
+let bandChecks=0,alignChecks=0;
+for(const k of [2,4,27,28,34])for(const sides of [4,8])for(const r of [55,125,200])for(const angle of [0,22.5])for(const stroke of [12,20,36]){
+ const vf=Math.max(...Array.from({length:sides},(_,i)=>{const a=rad(angle-90+180/sides+i*360/sides);return Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))/Math.cos(Math.PI/sides)}));if(r*vf>270)continue;
+ f={r,a:angle,l:{type:sides===4?'square':'oct',stroke}};
+ const ed=polygonEdgeLayout40({k,scale:100,coverage:100,edgeOffset:0,edgeOnBand38:true});assert(ed);assert(Math.abs(ed.R-r)<1e-8);assert(Math.hypot(ed.unit,ed.h)/2<=stroke/2-1+1e-8);bandChecks++;
+ if(k===27||k===28){const c=chainLayout38(ed,k),centers=[];for(let j=0;j<sides;j++)for(let n=1;n<=ed.n+1;n++)centers.push(rot(-c.half+n*c.pitch,-ed.R,rad(angle+j*360/sides)));for(let i=0;i<centers.length;i++){const a=centers[i],b=centers[(i+1)%centers.length];assert(Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1])-c.pitch)<1e-7);}alignChecks++;}
+}
+const drafts=fs.readFileSync('gas/Drafts.gs','utf8'),valid=vm.runInNewContext(drafts.slice(drafts.indexOf('function validDraftSlots38_'),drafts.indexOf('function saveDraft'))+'; validDraftSlots38_');
+assert(valid(undefined));
+const slot={index:{practice:0,motifs:1,color:2},banks:{practice:[null,{layers:[{},{},{}]},null],motifs:[{layers:[{}],stamps:[]},null,null],color:[{paint:{base:'data',image:'data'}},null,null]}};
+assert(valid(slot));assert(!valid({...slot,index:{...slot.index,color:0}}));
+assert(!valid({index:slot.index,banks:{...slot.banks,motifs:[{layers:[{}],stamps:Array(41).fill({})},null,null]}}));
+assert(code.includes('workSlots38={practice:[null,null,null],motifs:[null,null,null],color:[null,null,null]}'));
+assert(code.includes("usePre38.textContent='使用這份構圖到任務四 →'"));
+console.log({bandChecks,alignChecks,categories:counts.slice(1)});
