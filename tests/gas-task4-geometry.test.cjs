@@ -126,3 +126,30 @@ assert(!valid({index:slot.index,banks:{...slot.banks,motifs:[{layers:[{}],stamps
 assert(code.includes('workSlots38={practice:[null,null,null],motifs:[null,null,null],color:[null,null,null]}'));
 assert(code.includes("usePre38.textContent='使用這份構圖到任務四 →'"));
 console.log({bandChecks,alignChecks,categories:counts.slice(1)});
+
+// R3.9: convert only a cloned colouring band into a dark boundary + white interior.
+// Both paths retain the same geometry and joins; the original design remains unchanged.
+const outline39=vm.runInNewContext(code.slice(code.indexOf(' function outlineBand39('),code.indexOf(' function cleanBoard('))+';outlineBand39');
+class SvgStub39 {
+ constructor(attrs){this.attrs={...attrs};}
+ getAttribute(k){return this.attrs[k]??null;}
+ setAttribute(k,v){this.attrs[k]=String(v);}
+ removeAttribute(k){delete this.attrs[k];}
+ cloneNode(){return new SvgStub39(this.attrs);}
+}
+for(const w of [8,12,20,36]) {
+ const original=new SvgStub39({'stroke-width':w,stroke:'#eaf1e8',fill:'none','stroke-linejoin':'miter','data-band38':'1',points:'0,-50 50,0 0,50 -50,0'});
+ const inner=original.cloneNode(),children=[inner];
+ inner.parentNode={insertBefore:(e,b)=>children.splice(children.indexOf(b),0,e)};
+ outline39(inner);
+ assert.equal(children.length,2);
+ assert.equal(children[0].attrs.stroke,'#252525');
+ assert.equal(Number(children[0].attrs['stroke-width']),w);
+ assert.equal(children[0].attrs['data-band38'],undefined);
+ assert.equal(inner.attrs.stroke,'#fff');
+ assert.equal(Number(inner.attrs['stroke-width']),w-3);
+ assert.equal(inner.attrs.points,children[0].attrs.points);
+ assert.equal(inner.attrs['stroke-linejoin'],'miter');
+ assert.equal(original.attrs.stroke,'#eaf1e8');
+}
+console.log('R3.9: closed colouring bands preserve original geometry and design');
