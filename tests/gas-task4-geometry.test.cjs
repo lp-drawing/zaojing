@@ -203,3 +203,55 @@ for(const [type,angle] of [['square',0],['square',45],['diamond',0],['diamond',4
  assert(k>0&&k<=1);assert(l.size*1.45*v*k+sv*l.stroke/2<=274.00001);
 }
 console.log('R4.0: thick exterior frame fitting preserves scale ratios');
+
+// R4.1: same-size rotated regions are found in one step; dissimilar shapes
+// and the canvas background are excluded. Current colours define new hand-drawn
+// closed boundaries, while the source region map still protects original ink.
+const paintSource41=rawParts[1].slice(rawParts[1].indexOf('function describeRegions41('),rawParts[1].indexOf('function dominantSeed41('));
+const {describeRegions41,similarRegion41,floodCurrent41}=vm.runInNewContext(paintSource41+';({describeRegions41,similarRegion41,floodCurrent41})');
+{
+ const W=240,H=160,map=new Int32Array(W*H),groups=[[],[],[],[],[],[],[]];
+ const shapes=[
+  [30,30,0,(x,y)=>x*x/144+y*y/36<=1],
+  [85,30,Math.PI/4,(x,y)=>x*x/144+y*y/36<=1],
+  [140,30,Math.PI/2,(x,y)=>x*x/144+y*y/36<=1],
+  [30,90,0,(x,y)=>x*x+y*y<=64],
+  [85,90,0,(x,y)=>Math.max(Math.abs(x),Math.abs(y))<=7],
+  [0,90,0,(x,y)=>x*x+y*y<=64]];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let k=0;k<shapes.length;k++){
+  const [cx,cy,a,test]=shapes[k],dx=x-cx,dy=y-cy;
+  if(test(dx*Math.cos(a)+dy*Math.sin(a),-dx*Math.sin(a)+dy*Math.cos(a))){const i=y*W+x;map[i]=k+1;groups[k+1].push(i);break;}
+ }
+ const d=describeRegions41(map,groups,W,H);
+ assert(similarRegion41(d[1],d[2]));assert(similarRegion41(d[1],d[3]));
+ assert(!similarRegion41(d[1],d[4]));assert(!similarRegion41(d[4],d[5]));assert(!similarRegion41(d[4],d[6]));
+}
+{
+ const W=80,H=80,map=new Int32Array(W*H).fill(1),data=new Uint8ClampedArray(W*H*4).fill(255);
+ // Closed freehand rectangle within one original region, with a dark ink border.
+ for(let y=20;y<=60;y++)for(let x=20;x<=60;x++){if(x<23||x>57||y<23||y>57){const j=(y*W+x)*4;data[j]=data[j+1]=data[j+2]=30;}}
+ let seed=40*W+40,pixels=floodCurrent41(data,map,W,H,seed,1);assert.equal(pixels.length,35*35);
+ assert(!pixels.includes(0));assert(!pixels.includes(20*W+40));
+ for(const i of pixels){data[i*4]=180;data[i*4+1]=55;data[i*4+2]=40;}
+ pixels=floodCurrent41(data,map,W,H,seed,1);assert.equal(pixels.length,35*35,'recolour hand-drawn interior');
+ // A separate protected original region cannot be crossed even if current colour matches.
+ map[40*W+40]=-1;assert.equal(floodCurrent41(data,map,W,H,seed,1).length,0);
+}
+console.log('R4.1: rotated region matching and hand-drawn flood boundary tests passed');
+{
+ const W=80,H=80,N=W*H,map=new Int32Array(N).fill(1),groups=[[],[],[]],base=new Uint8ClampedArray(N*4).fill(255),pixels=base.slice();
+ for(let i=0;i<N;i++){if(i%W>=65)map[i]=2;groups[map[i]].push(i);}
+ for(let y=20;y<=60;y++)for(let x=20;x<=60;x++)if(x<23||x>57||y<23||y>57){const at=(y*W+x)*4;pixels[at]=pixels[at+1]=pixels[at+2]=30;}
+ const seed=40*W+40,outline=20*W+40,other=40*W+70;
+ let current=pixels.slice(),input={value:'#b43728'},undo={disabled:true};
+ const context={canvas:{width:W,height:H},ctx:{getImageData:()=>({data:current.slice()}),putImageData:im=>{current=im.data.slice();}},paintBase:{data:base},regionMap7:map,regionPixels7:groups,selectedSeeds41:new Map(),regions7:()=>true,paintHistory:[],clamp,$:id=>id==='paintColor'?input:undo,clearSelection7:()=>context.selectedSeeds41.clear(),paintMessage:()=>{}};
+ const source=rawParts[1].slice(rawParts[1].indexOf('function floodCurrent41('),rawParts[1].indexOf('fillAt=function(p){const id=regionAt7(p)'));
+ vm.runInNewContext(source,context);
+ context.selectedSeeds41.set(1,seed);context.applyRegions7([1,2]);
+ const rgb=i=>Array.from(current.slice(i*4,i*4+3));
+ assert.deepEqual(rgb(seed),[180,55,40]);assert.deepEqual(rgb(other),[180,55,40]);assert.deepEqual(rgb(outline),[30,30,30]);assert.deepEqual(rgb(0),[255,255,255]);assert.equal(context.paintHistory.length,1);
+ context.selectedSeeds41.set(1,seed);context.applyRegions7([1,2],true);
+ assert.deepEqual(rgb(seed),[255,255,255]);assert.deepEqual(rgb(other),[255,255,255]);assert.deepEqual(rgb(outline),[30,30,30]);assert.equal(context.paintHistory.length,2);
+ assert.deepEqual(Array.from(context.paintHistory[1].data.slice(seed*4,seed*4+3)),[180,55,40]);
+}
+console.log('R4.1: batch fills and clears preserve hand-drawn outline, use one undo snapshot');

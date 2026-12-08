@@ -258,7 +258,7 @@
  const colorRoot33=$('colorPage'),colorControls33=colorRoot33.querySelector('.color-controls'),layout33=colorRoot33.querySelector('.color-layout');
  const left33=document.createElement('div');left33.className='paintLeft33';surface6.before(left33);left33.append(regionUI7,surface6);
  const zoomBar33=colorRoot33.querySelector('.zoomBar6');if(zoomBar33){const tip=zoomBar33.nextElementSibling;if(tip?.matches('p.small'))tip.hidden=true;surface6.before(zoomBar33);}
- const regionTip33=regionUI7.querySelector('p.small');if(regionTip33)regionTip33.textContent='多選封閉區域，再一次填色或清色。';
+ const regionTip33=regionUI7.querySelector('p.small');if(regionTip33)regionTip33.textContent='點「相似區域」後選一個紋樣局部，自動選取相近區域；再一次填色或清色。藍色提示可用手動多選增減。畫筆畫出閉合輪廓後，可切換填色桶上色。';
  const modes33=$('paintModes'),modeTip33=Array.from(colorControls33.querySelectorAll('p.small')).find(p=>p.textContent.startsWith('填色桶：'));if(modeTip33)modeTip33.hidden=true;
  modes33.after($('swatches'));
  personal8.id='personal33';colorControls33.prepend(personal8);
