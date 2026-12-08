@@ -255,3 +255,27 @@ console.log('R4.1: rotated region matching and hand-drawn flood boundary tests p
  assert.deepEqual(Array.from(context.paintHistory[1].data.slice(seed*4,seed*4+3)),[180,55,40]);
 }
 console.log('R4.1: batch fills and clears preserve hand-drawn outline, use one undo snapshot');
+
+// R4.2: cyclic paths follow clockwise geometry, not scan order; rows
+// preserve the phase of an anchor anywhere in the row.
+const spaceSource42=rawParts[1].slice(rawParts[1].indexOf('function spacedRegions42('),rawParts[1].indexOf('function selectSimilar42('));
+const {spacedRegions42}=vm.runInNewContext(spaceSource42+';({spacedRegions42})');
+const spaced42=(coords,anchor,step)=>spacedRegions42(coords.map((_,i)=>i+1).reverse(),[null,...coords.map(([cx,cy])=>({cx,cy}))],anchor,step);
+for(const count of [8,9,12,24]){
+ const coords=Array.from({length:count},(_,i)=>[150+80*Math.cos(i*2*Math.PI/count),70+80*Math.sin(i*2*Math.PI/count)]);
+ for(let anchor=1;anchor<=count;anchor++)for(const step of [1,2,3]){
+  const r=spaced42(coords,anchor,step);assert(r.loop);assert.equal(r.total,count);
+  assert.deepEqual(Array.from(r.ids),Array.from({length:Math.ceil(count/step)},(_,i)=>(anchor-1+i*step)%count+1));
+ }
+}
+const square42=[[0,0],[10,0],[20,0],[30,0],[30,10],[30,20],[30,30],[20,30],[10,30],[0,30],[0,20],[0,10]];
+assert.deepEqual(Array.from(spaced42(square42,3,3).ids),[3,6,9,12]);
+for(const [dx,dy] of [[1,0],[0,1],[2,3],[-2,3]]){
+ const coords=Array.from({length:8},(_,i)=>[i*dx*20,i*dy*20]);
+ for(const step of [1,2,3])for(let anchor=1;anchor<=8;anchor++){
+  const r=spaced42(coords,anchor,step);assert(!r.loop);
+  assert.deepEqual(Array.from(r.ids).sort((a,b)=>a-b),Array.from({length:8},(_,i)=>i+1).filter(i=>(i-anchor)%step===0));
+ }
+}
+assert.deepEqual(Array.from(spaced42([[30,30]],1,3).ids),[1]);
+console.log('R4.2: circular, polygonal and straight-row interval phases passed');

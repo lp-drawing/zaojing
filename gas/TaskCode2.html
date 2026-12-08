@@ -45,10 +45,10 @@ board.addEventListener('pointerdown',e=>{if(step7==='geometry'){e.stopImmediateP
 async function exportGeometry7(){try{const copy=board.cloneNode(true);copy.querySelectorAll('.stamp7,[data-selection],[data-hit],[data-guide],[data-ref]').forEach(e=>e.remove());copy.setAttribute('width','600');copy.setAttribute('height','600');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'}));const im=await new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>{URL.revokeObjectURL(url);resolve(i);};i.onerror=()=>{URL.revokeObjectURL(url);reject(Error('image'));};i.src=url;});const out=document.createElement('canvas');out.width=1200;const c=out.getContext('2d');c.font='27px sans-serif';const lines=[['班別／組別',$('group2_7').value||'未填寫'],['幾何形狀',layers.map(l=>shapeNames2[l.type]).join('、')],['構圖層數',String(layers.length)],['構圖特色',[...$('principles2_7').querySelectorAll('input:checked')].map(i=>i.value).join('、')],['設計理由及視覺效果',summaryValue7()]].filter(x=>x[1]);const wrapped=[];for(const [label,value] of lines){let s='';for(const ch of label+'：'+value){if(c.measureText(s+ch).width>1112){wrapped.push(s);s='';}s+=ch;}if(s)wrapped.push(s);}out.height=1200+95+wrapped.length*39;c.fillStyle='white';c.fillRect(0,0,out.width,out.height);c.drawImage(im,0,0,1200,1200);c.fillStyle='#234b43';c.font='bold 34px sans-serif';c.fillText('任務三｜幾何構圖匯報',44,1248);c.font='27px sans-serif';wrapped.forEach((s,i)=>c.fillText(s,44,1293+i*39));downloadData('藻井_任務三構圖匯報.png',out.toDataURL('image/png'));}catch(e){alert('未能輸出構圖，請截圖。');}}
 $('export2_7').onclick=stageExport2.onclick=exportGeometry7;
 // Region topology is determined by the original linework, not by the current paint colour.
-let regionMap7=null,regionPixels7=[],selectedRegions7=new Set(),baseRegion7=null;const selectedSeeds41=new Map();
+let regionMap7=null,regionPixels7=[],selectedRegions7=new Set(),baseRegion7=null;const selectedSeeds41=new Map();let similarAnchor42=null,similarSeed42=-1;
 const overlay7=document.createElement('canvas');overlay7.width=canvas.width;overlay7.height=canvas.height;overlay7.className='selectionOverlay7';overlay7.setAttribute('aria-hidden','true');surface6.append(overlay7);const ov7=overlay7.getContext('2d');
 function alignOverlay7(){overlay7.style.width=canvas.getBoundingClientRect().width+'px';overlay7.style.height=canvas.getBoundingClientRect().height+'px';overlay7.style.left=canvas.offsetLeft+'px';overlay7.style.top=canvas.offsetTop+'px';}
-function clearSelection7(){selectedRegions7.clear();selectedSeeds41.clear();ov7.clearRect(0,0,overlay7.width,overlay7.height);if($('selectionCount7'))$('selectionCount7').textContent='已選 0 個區域';}
+function clearSelection7(){similarAnchor42=null;similarSeed42=-1;selectedRegions7.clear();selectedSeeds41.clear();ov7.clearRect(0,0,overlay7.width,overlay7.height);if($('selectionCount7'))$('selectionCount7').textContent='已選 0 個區域';}
 function invalidateRegions7(){regionMap7=null;regionPixels7=[];baseRegion7=null;clearSelection7();}
 const oldBase7=setPaintBase;setPaintBase=function(){oldBase7();invalidateRegions7();};
 function regions7(){if(!paintBase)return false;if(baseRegion7===paintBase&&regionMap7)return true;const W=canvas.width,H=canvas.height,N=W*H,b=paintBase.data,map=new Int32Array(N),q=new Int32Array(N),lum=new Uint8Array(N);let id=0;const groups=[[]];for(let i=0;i<N;i++){const j=i*4;lum[i]=Math.round(.2126*b[j]+.7152*b[j+1]+.0722*b[j+2]);if(lum[i]<220)map[i]=-1;}
@@ -72,7 +72,7 @@ function describeRegions41(map,groups,W,H){
    const cx=sx/n,cy=sy/n;let xx=0,yy=0,xy=0,r4=0,m30=0,m12=0,m21=0,m03=0,h4r=0,h4i=0,seed=-1,best=Infinity;
    for(const i of groups[id]){if(map[i]!==id)continue;const x=i%W-cx,y=(i/W|0)-cy,r=x*x+y*y;xx+=x*x;yy+=y*y;xy+=x*y;r4+=r*r;m30+=x*x*x;m12+=x*y*y;m21+=x*x*y;m03+=y*y*y;h4r+=x*x*x*x-6*x*x*y*y+y*y*y*y;h4i+=4*x*y*(x*x-y*y);if(r<best){best=r;seed=i;}}
    const mass=xx+yy;
-   out.push({n,seed,touch,ecc:mass?Math.hypot(xx-yy,2*xy)/mass:0,spread:mass/(n*n),radial:mass?r4*n/(mass*mass):0,skew:Math.hypot(m30+m12,m21+m03)/Math.pow(Math.max(1,mass),1.5)*Math.sqrt(n),harm3:Math.hypot(m30-3*m12,3*m21-m03)/Math.pow(Math.max(1,mass),1.5)*Math.sqrt(n),harm4:r4?Math.hypot(h4r,h4i)/r4:0,compact:per/Math.sqrt(n)});
+   out.push({n,seed,cx,cy,touch,ecc:mass?Math.hypot(xx-yy,2*xy)/mass:0,spread:mass/(n*n),radial:mass?r4*n/(mass*mass):0,skew:Math.hypot(m30+m12,m21+m03)/Math.pow(Math.max(1,mass),1.5)*Math.sqrt(n),harm3:Math.hypot(m30-3*m12,3*m21-m03)/Math.pow(Math.max(1,mass),1.5)*Math.sqrt(n),harm4:r4?Math.hypot(h4r,h4i)/r4:0,compact:per/Math.sqrt(n)});
  }return out;
 }
 function similarRegion41(a,b){
@@ -84,6 +84,36 @@ function shapeGroups41(id){
  if(!regions7())return [];
  if(shapeBase41!==regionMap7){shapeBase41=regionMap7;shapeMap41=describeRegions41(regionMap7,regionPixels7,canvas.width,canvas.height);}
  return shapeMap41.map((b,i)=>i===id||similarRegion41(shapeMap41[id],b)?i:0).filter(Boolean);
+}
+// R4.2: order matching regions by their spatial positions, not raster scan order.
+function spacedRegions42(ids,desc,anchor,step){
+ const points=ids.filter(id=>desc[id]&&Number.isFinite(desc[id].cx)&&Number.isFinite(desc[id].cy));
+ const N=points.length;if(N<2||!points.includes(anchor))return {ids:points,loop:false,total:N};
+ const cx=points.reduce((a,id)=>a+desc[id].cx,0)/N,cy=points.reduce((a,id)=>a+desc[id].cy,0)/N;
+ let xx=0,yy=0,xy=0;
+ for(const id of points){const x=desc[id].cx-cx,y=desc[id].cy-cy;xx+=x*x;yy+=y*y;xy+=x*y;}
+ const mass=xx+yy,spread=Math.hypot(xx-yy,2*xy);
+ // A near-collinear set is a row (including diagonal rows); otherwise
+ // follow clockwise polar order around the group's centre.
+ const loop=N>2&&mass>0&&(mass-spread)/(mass+spread)>.025;
+ if(loop){
+   const angle=id=>Math.atan2(desc[id].cy-cy,desc[id].cx-cx);
+   points.sort((a,b)=>angle(a)-angle(b)||a-b);
+ }else{
+   const t=.5*Math.atan2(2*xy,xx-yy),ux=Math.cos(t),uy=Math.sin(t),sign=(Math.abs(ux)>=Math.abs(uy)?ux:uy)<0?-1:1;
+   const project=id=>sign*(desc[id].cx*ux+desc[id].cy*uy);
+   points.sort((a,b)=>project(a)-project(b)||a-b);
+ }
+ const start=points.indexOf(anchor),stride=Math.max(1,Math.min(3,Number(step)||1));
+ const ordered=loop?points.slice(start).concat(points.slice(0,start)):points;
+ return {ids:ordered.filter((_,i)=>loop?i%stride===0:(i-start)%stride===0),loop,total:N};
+}
+function selectSimilar42(id,seed){
+ clearSelection7();const matches=shapeGroups41(id),step=Number($('interval42').value),result=spacedRegions42(matches,shapeMap41,id,step);
+ similarAnchor42=id;similarSeed42=seed;
+ for(const k of result.ids)selectedRegions7.add(k);selectedSeeds41.set(id,seed);showSelection7();
+ const note=result.loop&&result.total%step!==0?' 本圈數量不能整除間隔，接合位可能不均，可手動微調。':'';
+ paintMessage('已選 '+result.ids.length+' / '+result.total+' 個相似區域。請確認藍色範圍，再一次填色／清色。'+note);
 }
 // A fill respects both immutable original linework and colour boundaries on the
 // current canvas. Thus a new hand-drawn closed shape can be filled without
@@ -116,10 +146,10 @@ function applyRegions7(ids,erase=false){
  clearSelection7();paintMessage(erase?'已清色，保留原有線稿及其他顏色。':'已填色，保留線稿及其他顏色。');
 }
 fillAt=function(p){const id=regionAt7(p);if(id<=0){paintMessage('請點選線稿內部，而非邊線。');return;}selectedSeeds41.clear();selectedSeeds41.set(id,p.y*canvas.width+p.x);applyRegions7([id]);};
-const regionUI7=document.createElement('div');regionUI7.className='region-tools7';regionUI7.innerHTML='<strong>多區域／重複紋樣</strong><p class="small">按「相似區域」再點一個花瓣或紋樣局部，自動選取形狀及大小相近的區域；確認藍色範圍，再一次填色／清色。可用多選增減。</p><div class="bar"><button id="similar41">相似區域</button><button id="multi7">手動多選</button><button id="regionErase7">區域橡皮擦</button></div><p id="selectionCount7" class="small">已選 0 個區域</p><div class="bar"><button id="batchFill7" class="primary">一次填色</button><button id="batchErase7">一次清色</button><button id="clearSelection7">取消選取</button></div>';$('paintModes').after(regionUI7);
-let regionMode7='normal';function setRegionMode7(m){regionMode7=m;$('similar41').classList.toggle('active',m==='similar');$('multi7').classList.toggle('active',m==='multi');$('regionErase7').classList.toggle('active',m==='erase');if(m!=='normal'){pan6=false;$('pan6').classList.remove('active');$('paintModes').querySelectorAll('button').forEach(b=>b.classList.remove('active'));canvas.style.cursor='crosshair';}else clearSelection7();}
-$('similar41').onclick=()=>setRegionMode7(regionMode7==='similar'?'normal':'similar');$('multi7').onclick=()=>setRegionMode7(regionMode7==='multi'?'normal':'multi');$('regionErase7').onclick=()=>setRegionMode7(regionMode7==='erase'?'normal':'erase');$('paintModes').addEventListener('click',()=>setRegionMode7('normal'));$('pan6').addEventListener('click',()=>{if(pan6)setRegionMode7('normal');});$('batchFill7').onclick=()=>applyRegions7([...selectedRegions7]);$('batchErase7').onclick=()=>applyRegions7([...selectedRegions7],true);$('clearSelection7').onclick=clearSelection7;
-canvas.addEventListener('pointerdown',e=>{if(pan6||regionMode7==='normal'||!paintReady)return;e.stopImmediatePropagation();e.preventDefault();const p=paintPoint(e),id=regionAt7(p),seed=p.y*canvas.width+p.x;if(id<=0){paintMessage('請點選封閉區域內部。');return;}if(regionMode7==='erase'){selectedSeeds41.clear();selectedSeeds41.set(id,seed);applyRegions7([id],true);return;}if(regionMode7==='similar'){clearSelection7();for(const k of shapeGroups41(id))selectedRegions7.add(k);selectedSeeds41.set(id,seed);paintMessage('已選 '+selectedRegions7.size+' 個相似區域。請確認藍色範圍，可切換手動多選增減。');}else if(selectedRegions7.has(id)){selectedRegions7.delete(id);selectedSeeds41.delete(id);}else{selectedRegions7.add(id);selectedSeeds41.set(id,seed);}showSelection7();},true);
+const regionUI7=document.createElement('div');regionUI7.className='region-tools7';regionUI7.innerHTML='<strong>多區域／重複紋樣</strong><p class="small">按「相似區域」再點一個花瓣或紋樣局部，自動選取形狀及大小相近的區域；確認藍色範圍，再一次填色／清色。可用多選增減。</p><div class="bar"><button id="similar41">相似區域</button><button id="multi7">手動多選</button><button id="regionErase7">區域橡皮擦</button></div><label class="bar" id="intervalRow42" style="display:none">相似區域選取間隔 <select id="interval42" aria-label="相似區域選取間隔"><option value="1">每個（全部）</option><option value="2">隔一個（每 2 個選 1 個）</option><option value="3">隔兩個（每 3 個選 1 個）</option></select></label><p id="selectionCount7" class="small">已選 0 個區域</p><div class="bar"><button id="batchFill7" class="primary">一次填色</button><button id="batchErase7">一次清色</button><button id="clearSelection7">取消選取</button></div>';$('paintModes').after(regionUI7);
+let regionMode7='normal';function setRegionMode7(m){regionMode7=m;$('intervalRow42').style.display=m==='similar'?'flex':'none';$('similar41').classList.toggle('active',m==='similar');$('multi7').classList.toggle('active',m==='multi');$('regionErase7').classList.toggle('active',m==='erase');if(m!=='normal'){pan6=false;$('pan6').classList.remove('active');$('paintModes').querySelectorAll('button').forEach(b=>b.classList.remove('active'));canvas.style.cursor='crosshair';}else clearSelection7();}
+$('interval42').onchange=()=>{if(regionMode7==='similar'&&similarAnchor42!==null)selectSimilar42(similarAnchor42,similarSeed42);};$('similar41').onclick=()=>setRegionMode7(regionMode7==='similar'?'normal':'similar');$('multi7').onclick=()=>setRegionMode7(regionMode7==='multi'?'normal':'multi');$('regionErase7').onclick=()=>setRegionMode7(regionMode7==='erase'?'normal':'erase');$('paintModes').addEventListener('click',()=>setRegionMode7('normal'));$('pan6').addEventListener('click',()=>{if(pan6)setRegionMode7('normal');});$('batchFill7').onclick=()=>applyRegions7([...selectedRegions7]);$('batchErase7').onclick=()=>applyRegions7([...selectedRegions7],true);$('clearSelection7').onclick=clearSelection7;
+canvas.addEventListener('pointerdown',e=>{if(pan6||regionMode7==='normal'||!paintReady)return;e.stopImmediatePropagation();e.preventDefault();const p=paintPoint(e),id=regionAt7(p),seed=p.y*canvas.width+p.x;if(id<=0){paintMessage('請點選封閉區域內部。');return;}if(regionMode7==='erase'){selectedSeeds41.clear();selectedSeeds41.set(id,seed);applyRegions7([id],true);return;}if(regionMode7==='similar'){selectSimilar42(id,seed);return;}else if(selectedRegions7.has(id)){selectedRegions7.delete(id);selectedSeeds41.delete(id);}else{selectedRegions7.add(id);selectedSeeds41.set(id,seed);}showSelection7();},true);
 const zoomOld7=applyZoom6;applyZoom6=function(v){zoomOld7(v);requestAnimationFrame(alignOverlay7);};window.addEventListener('resize',()=>requestAnimationFrame(alignOverlay7));
 $('paintUndo').addEventListener('click',clearSelection7);$('paintReset').addEventListener('click',clearSelection7);$('paintFromBoard').addEventListener('click',clearSelection7);
 // Eight reusable colour slots, saved locally and included in downloadable project files.
