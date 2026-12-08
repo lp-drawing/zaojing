@@ -324,6 +324,12 @@
  };
  // R3.5: equal-scale polygon borders.  Corner motifs use the same complete
  // repeat cell, rotated along the angle bisector; no non-uniform transform.
+ // The border centreline is not its physical boundary. A wide band extends
+ // half its stroke on either side (including the mitered corner).
+ function edgeBoundary40(f,outside){
+   const half=Number.isFinite(f.l.stroke)?Math.max(1,Math.min(36,f.l.stroke))/2:1.15;
+   return outside?f.r+Math.max(2,half+1.5):f.r-Math.max(8,half+1.5);
+ }
  function polygonEdgeLayout40(s){
    const m=motifData[s.k],f=frameFor2(s);if(!m?.tile||!f)return null;
    const sides=f.l.type==='oct'?8:4,halfTurn=Math.PI/sides,angle=halfTurn*180/Math.PI;
@@ -337,16 +343,16 @@
    // at both ends of each straight side. The cell and side use equal scales.
    const cornerProjection=(Math.cos(halfTurn)+ratio*Math.sin(halfTurn))/2;
    let best=null;
-   for(let n=1;n<=(onBand?256:64);n++){
+   for(let n=1;n<=(onBand?256:outside&&f.l.stroke>=8?512:Number.isFinite(f.l.stroke)?256:64);n++){
      const unitPerR=2*Math.tan(halfTurn)*fraction/(n+2*cornerProjection*fraction);
      const diagPerR=unitPerR*Math.hypot(1,ratio)/2;
      if(diagPerR>=.95)continue;
      // The whole artwork stays in the frame's chosen side and on canvas.
-     const canvasLimit=296/(vertexFactor+diagPerR);
+     const canvasLimit=(outside&&!onBand&&f.l.stroke>=8?298.5:296)/(vertexFactor+diagPerR);
      let minR=5,maxR=canvasLimit;
      if(onBand){if(apothem>canvasLimit||diagPerR*apothem>f.l.stroke/2-1)continue;minR=maxR=apothem;}
-     else if(outside)minR=Math.max(minR,(apothem+2)/(1-diagPerR));
-     else maxR=Math.min(maxR,(apothem-8)/(1+diagPerR));
+     else if(outside)minR=Math.max(minR,edgeBoundary40(f,true)/(1-diagPerR));
+     else maxR=Math.min(maxR,edgeBoundary40(f,false)/(1+diagPerR));
      if(maxR<minR)continue;
      const targetR=apothem+offset,R=clamp(targetR,minR,maxR),u=unitPerR*R;
      const score=Math.abs(Math.log(u/preferred))+Math.abs(R-targetR)/Math.max(25,apothem)*.8;

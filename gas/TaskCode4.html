@@ -223,11 +223,8 @@ progressObs8();
  // V22: theme guidance, optional progress files, compact painting tools, repeat a complete arrangement.
  // R3.4: use the complete-drawing column of the shared 23-pattern PDF.
  const ref34=window.zaojingMotifReference;
- if(!Array.isArray(ref34)||ref34.length!==48||new Set(ref34.map(m=>m.id)).size!==48)throw Error('共用中國紋樣資料未完整載入');
+ if(!Array.isArray(ref34)||ref34.length!==50||new Set(ref34.map(m=>m.id)).size!==50)throw Error('共用中國紋樣資料未完整載入');
  const byRef34=new Map(ref34.map(m=>[m.id,m]));
- for(const [id,num,name,meaning,pos] of [[11,31,'菱角紋','菱角是水生植物，可聯繫以水制火的祈願。','四角／環帶'],[14,32,'魚紋','魚與餘諧音，寄託富足有餘的祝願，亦可表現水中生物。','四角／環帶']]){
-   const m=motifData[id];m.pdfNumber=num;m.position=pos;byRef34.set(id,{id,num,name,meaning,pos,category:4});knowledge6[id]=[name,meaning,pos];
- }
  function preview34(m){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(m.tile?'-2 -2 '+((m.tileWidth||48)+4)+' '+((m.tileHeight||40)+4):'-52 -52 104 104')+'">'+(m.tile||m.preview||m.art)+'</svg>');}
  for(const r of ref34){
    const k=r.id,m={name:r.name,description:r.meaning+'；適合放於'+r.pos+'。',src:preview34(r),pdfNumber:r.num,position:r.pos};
@@ -237,7 +234,7 @@ progressObs8();
  // The original reference repeats have different aspect ratios (e.g. circular beads and tall lotus petals).
  const dim34=dim2;dim2=function(s,n){const d=dim34(s,n),m=motifData[s.k];if(m.tileHeight)d.h=d.w/Math.max(1,Math.ceil(n??repeats(s)))*m.tileHeight/48;return d;};
  edgeLayout2=polygonEdgeLayout40;
- // Retain historical IDs 11 (菱角) and 14 (魚) for older drafts only.
+ // Preserve all fifty historical IDs, including 菱角 and 魚.
  const palette34=$('motifs'),check34=$('known19');palette34.replaceChildren();check34.replaceChildren();
  motifData.forEach((m,i)=>{
    const b=document.createElement('button'),img=document.createElement('img');b.type='button';img.src=m.src;img.alt='';b.dataset.motifId=String(i);if(m.tile)b.classList.add('tilePreview38');

@@ -9,11 +9,11 @@ new vm.Script(code);
 const router=fs.readFileSync('gas/Router.gs','utf8');
 for(const [,name] of index.matchAll(/include_\('([^']+)'\)/g)){assert(router.includes("'"+name+"'"));assert(fs.existsSync('gas/'+name+'.html'));}
 
-let a=code.indexOf(' function polygonEdgeLayout40'),z=code.indexOf(' const edgeChoice40=',a);eval(code.slice(a,z));
+let a=code.indexOf(' function edgeBoundary40'),z=code.indexOf(' const edgeChoice40=',a);eval(code.slice(a,z));
 let file=fs.readFileSync('gas/MotifReference.html','utf8'),ref=JSON.parse(file.slice(file.indexOf('['),file.lastIndexOf(']')+1));
-assert.equal(ref.length,48);assert.equal(new Set(ref.map(r=>r.id)).size,48);
+assert.equal(ref.length,50);assert.equal(new Set(ref.map(r=>r.id)).size,50);
 const mapSource=code.match(/themeMap22=(\{[^;]+\});/)[1],themeMap=vm.runInNewContext('('+mapSource+')');
-const visibleIds=new Set([...ref.map(x=>x.id),11,14]);assert.equal(visibleIds.size,50);
+const visibleIds=new Set(ref.map(x=>x.id));assert.equal(visibleIds.size,50);
 for(const [theme,ids] of Object.entries(themeMap)){assert(ids.length>=5&&ids.length<=10,theme);assert.equal(new Set(ids).size,ids.length);for(const id of ids)assert(visibleIds.has(id));}
 let motifData=Object.fromEntries(ref.map(r=>[r.id,r])),f;const frameFor2=()=>f,rad=a=>a*Math.PI/180,scaleOf=s=>s.scale,coverage=s=>s.coverage,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rect=(x,y,w,h,a)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)]);
@@ -104,10 +104,10 @@ assert(code.includes('stroke:preStroke37(l)'));
 assert(code.includes('obj.motifReferenceVersion===2?32'));
 console.log({newCornerChecks});
 
-// R3.8: exactly 10 in each of 5 visible categories (two historical IDs are synthesized in UI).
+// R3.8: exactly 10 in each of 5 visible categories.
 const counts=Array(6).fill(0);
 for(const m of ref)counts[m.category||(m.num<=5?1:m.num<=13?2:m.num<=18?3:4)]++;
-counts[4]+=2;
+
 assert.deepEqual(counts.slice(1),[10,10,10,10,10]);
 assert(ref.some(m=>m.name==='祥雲紋'));
 assert.equal(cornerMode41({k:27}),'aligned');assert.equal(cornerMode41({k:28}),'aligned');assert.equal(cornerMode41({k:28,edgeCornerMode:'same'}),'same');
@@ -153,3 +153,53 @@ for(const w of [8,12,20,36]) {
  assert.equal(original.attrs.stroke,'#eaf1e8');
 }
 console.log('R3.9: closed colouring bands preserve original geometry and design');
+
+// R4.0: position repeats beyond the physical thickness of the selected frame,
+// not merely beyond its centreline. Test minimum requested offset, thick
+// outermost frames, rotations, and mitered vertices.
+let physicalEdgeChecks=0;
+for(const m of ref.filter(x=>x.tile))for(const sides of [4,8])for(const angle of [0,22.5,45])for(const stroke of [8,20,36])for(const edgeOffset of [-2,2,30]){
+ const vf=Math.max(...Array.from({length:sides},(_,i)=>{const a=rad(angle-90+180/sides+i*360/sides);return Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))/Math.cos(Math.PI/sides)}));
+ for(const rawR of [65,150/vf,270/vf]){
+  const r=edgeOffset>0?Math.min(rawR,274/vf-stroke/2):rawR;
+  f={r,a:angle,l:{type:sides===4?'square':'oct',stroke}};
+  const ed=polygonEdgeLayout40({k:m.id,scale:100,coverage:100,edgeOffset});assert(ed,JSON.stringify({m:m.id,sides,angle,r,stroke,edgeOffset}));
+  const half=ed.R*Math.tan(Math.PI/sides),boxes=[];
+  for(let j=0;j<sides;j++){
+   const t=rad(angle+j*360/sides);
+   boxes.push(rect(...rot(0,-ed.R,t),ed.w,ed.h,t));
+   boxes.push(rect(...rot(half,-ed.R,t),ed.unit,ed.h,t+Math.PI/sides));
+   if(m.id===4){const c=petalCorner37(ed),[x,y]=rot(half,-ed.R,t),[dx,dy]=rot(0,-c.shift,t+Math.PI/sides);boxes.push(rect(x+dx,y+dy,ed.unit*c.scale,ed.h*c.scale,t+Math.PI/sides));}
+  }
+  for(const box of boxes)for(const [x,y] of box){
+    assert(Math.max(Math.abs(x),Math.abs(y))<=(edgeOffset>0?298.51:296.01),'canvas');
+    const signed=Math.max(...Array.from({length:sides},(_,i)=>{const a=rad(angle-90+i*360/sides);return Math.cos(a)*x+Math.sin(a)*y}));
+    assert(edgeOffset>0?signed>=r+stroke/2+1.49:signed<=r-stroke/2-1.49,'physical boundary clearance');
+  }
+  physicalEdgeChecks++;
+ }
+}
+const ringSource=rawParts[1].slice(rawParts[1].indexOf('function ringSide6('),rawParts[1].indexOf('const updateRot6='));
+let ringChecks40=0;
+for(const stroke of [8,20,36])for(const r of [45,120,270])for(const side of ['inside','outside'])for(const angle of [0,30,90,135])for(const gap of [0,4,50]){
+ const frame={r,l:{type:'circle',stroke}},data={w:54,h:82},s={k:4,ringSide:side,ringGap:gap,ringCount:12,angle};
+ const context={ringLayout2:null,ringFrameFor:()=>frame,dim2:()=>data,motifData,clamp,rad};
+ vm.runInNewContext(ringSource,context);
+ const rg=context.ringLayout2(s);assert(rg);
+ const u=Math.abs(Math.sin(rad(angle))),v=Math.abs(Math.cos(rad(angle))),hw=rg.w/2,hh=rg.h/2;
+ const near=Math.hypot(Math.max(0,rg.R*u-hw),Math.max(0,rg.R*v-hh)),far=Math.hypot(rg.R*u+hw,rg.R*v+hh);
+ assert(side==='outside'?near>=r+stroke/2+1.49:far<=r-stroke/2-1.49,'physical ring boundary');assert(far<=297.01);
+ ringChecks40++;
+}
+console.log({physicalEdgeChecks,ringChecks40});
+const frameSource=rawParts[1].slice(rawParts[1].indexOf('function extent8('),rawParts[1].indexOf('function normalize8('));
+for(const [type,angle] of [['square',0],['square',45],['diamond',0],['diamond',45],['oct',22.5],['circle',0]]){
+ const l={type,angle,size:185,stroke:36},context={layers:[l],stamps:[],mode,rad,frameScale2:null,ringSide6:s=>s.ringSide};
+ vm.runInNewContext(frameSource,context);
+ l.size=context.limit8(l);
+ assert.equal(context.frameScale2(),1);
+ context.stamps=[type==='circle'?{arrangement:'ring',ringFrame:0,ringSide:'outside'}:{arrangement:'edge',frame:0,edgeOffset:2}];
+ const k=context.frameScale2(),a=rad(angle),v=type==='diamond'?Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):context.extent8(l),sv=type==='diamond'?v*Math.SQRT2:v;
+ assert(k>0&&k<=1);assert(l.size*1.45*v*k+sv*l.stroke/2<=274.00001);
+}
+console.log('R4.0: thick exterior frame fitting preserves scale ratios');
