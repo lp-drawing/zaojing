@@ -32,3 +32,44 @@ for(const m of ref.filter(r=>r.tile))for(const sides of [4,8])for(const angle of
  count++;
 }
 console.log({count,overlapCount});assert.equal(overlapCount,0);
+
+// R3.6: continuous corner paths and optional same-size independent ornaments.
+const built22=32,mode=s=>s.arrangement||'edge';
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const close=(a,b)=>assert(dist(a,b)<1e-7,JSON.stringify({a,b}));
+function noCross(points){
+ const p=points.filter((x,i)=>!i||dist(x,points[i-1])>1e-8);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ for(let i=0;i<p.length-1;i++)for(let j=i+2;j<p.length-1;j++){
+  const [a,b,c,d]=[p[i],p[i+1],p[j],p[j+1]];
+  assert(!(cross(a,b,c)*cross(a,b,d)<-1e-12&&cross(c,d,a)*cross(c,d,b)<-1e-12),'crossing');
+ }
+}
+for(const rev of [true,false]){const p=fretUnit41(rev);close(p[0],[0,.8]);close(p.at(-1),[1,.8]);noCross(p);}
+let cornerChecks=0;
+for(const k of [2,18,19])for(const sides of [4,8])for(const angle of [0,22.5,45])for(const r of [55,115,175])for(const edgeOffset of [-25,25])for(const scale of [30,100,180]){
+ f={r,a:angle,l:{type:sides===4?'square':'oct'}};
+ const ed=polygonEdgeLayout40({k,scale,coverage:100,edgeOffset});assert(ed);
+ const a=2*Math.PI/sides,worldNext=([x,y])=>[...rot(x,y-ed.R,a)].map((v,i)=>v+(i?ed.R:0));
+ const p=fretSide41(ed,k);
+ close(p.at(-2),worldNext(p[0]));
+ noCross(p);
+ for(const y of [-ed.h*.49,ed.h*.49]){const line=railSide41(ed,y);close(line[1],worldNext(line[0]));}
+ if(k===19)for(const d of [-1,1].map(x=>x*Math.min(ed.h,ed.unit)*.018)){
+  const line=offsetFret41(p,d);assert(line.every(v=>v.every(Number.isFinite)));close(line.at(-2),worldNext(line[0]));noCross(line);
+ }
+ const size=Math.min(ed.unit,ed.h)*.90,sideHalf=ed.R*Math.tan(Math.PI/sides);
+ const boxes=[];
+ for(let j=0;j<sides;j++){const t=rad(angle+j*360/sides);boxes.push(rect(...rot(0,-ed.R,t),ed.w,ed.h,t));boxes.push(rect(...rot(sideHalf,-ed.R,t),size,size,t+Math.PI/sides));}
+ for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert(!overlap(boxes[i],boxes[j]),'decor overlap');
+ cornerChecks++;
+}
+assert.equal(cornerMode41({k:2}),'same');
+assert.equal(cornerMode41({k:2,edgeCornerMode:'seam'}),'seam');
+assert.equal(cornerMode41({k:0,edgeCornerMode:'seam'}),'same');
+assert.equal(cornerMode41({k:2,edgeCornerMode:'decor'}),'decor');
+assert.equal(cornerMotif41({k:2,edgeCornerMotif:-1}),null);
+assert.equal(cornerMotif41({k:2,edgeCornerMotif:18}),null);
+assert.deepEqual(cornerKinds41({k:2,edgeCornerMode:'decor',edgeCornerMotif:0,coverage:100}),[0]);
+assert.deepEqual(cornerKinds41({k:2,edgeCornerMode:'decor',edgeCornerMotif:0,coverage:50}),[]);
+console.log({cornerChecks});
