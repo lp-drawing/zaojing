@@ -279,3 +279,19 @@ for(const [dx,dy] of [[1,0],[0,1],[2,3],[-2,3]]){
 }
 assert.deepEqual(Array.from(spaced42([[30,30]],1,3).ids),[1]);
 console.log('R4.2: circular, polygonal and straight-row interval phases passed');
+
+// R4.3: personal composition is accessible even before either observation is correct.
+{
+ const source=rawParts[2].slice(rawParts[2].indexOf('const sw12=switchPage;'),rawParts[2].indexOf('preNav12.onclick='));
+ for(const checked of [[false,false],[true,false],[true,true]]){
+  const nodes=Object.fromEntries(['observe','design','colorPage','navObserve','navDesign'].map(id=>[id,{hidden:false,classList:{remove(){}}}]));
+  const env={obsChecked8:checked,PRESTUDY10:false,switchPage:p=>{env.step7=p;},step7:'observe',practice12:{hidden:true},preActive12:false,preNav12:{classList:{add(){},remove(){}}},preDraw12(){},window:{scrollTo(){}},$:id=>nodes[id]};
+  vm.runInNewContext(source,env);env.switchPage('practice');
+  assert.equal(env.step7,'practice');assert.equal(env.practice12.hidden,false);assert.equal(env.preActive12,true);assert(nodes.observe.hidden);
+  assert.deepEqual(checked,env.obsChecked8);
+  env.switchPage('observe');assert.equal(env.step7,'observe');assert(env.practice12.hidden);
+ }
+ assert(rawParts[1].includes('nextObs8.disabled=false;'));
+ assert(rawParts[2].includes("switchPage(obj.page==='practice'?'practice':'observe');"));
+}
+console.log('R4.3: task 02 opens and restores independently of task 01');
