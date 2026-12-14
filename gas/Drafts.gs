@@ -6,8 +6,9 @@ function draftSheet_(){
  return sh;
 }
 function draftRow_(sh,key){const n=sh.getLastRow();if(n<2)return 0;const hit=sh.getRange(2,6,n-1,1).createTextFinder(key).matchEntireCell(true).findNext();return hit?hit.getRow():0;}
-function loadDraft(token){
- try{return locked_(()=>{const s=requireSession_(token),sh=draftSheet_(),row=draftRow_(sh,hash_(s.username));if(!row)return {ok:true,revision:0};const m=sh.getRange(row,1,1,6).getValues()[0],n=Number(m[4]);if(!Number.isInteger(n)||n<1||n>sh.getMaxColumns()-6)throw Error('DRAFT_SCHEMA');const raw=sh.getRange(row,7,1,n).getValues()[0].map(v=>{if(typeof v!=='string'||v[0]!=='~')throw Error('DRAFT_SCHEMA');return v.slice(1);}).join('');return {ok:true,revision:Number(m[3]),savedAt:new Date(m[1]).getTime(),raw};});}catch(e){return {ok:false,code:e.message==='SESSION_EXPIRED'?'SESSION_EXPIRED':'LOAD_FAILED',message:'未能讀取雲端進度，請重試。'};}
+function loadDraft(token,ref){
+ const started=Date.now();
+ try{return locked_(()=>{const s=requireSession_(token,ref),sh=draftSheet_(),row=draftRow_(sh,hash_(s.username));if(!row)return {ok:true,revision:0};const m=sh.getRange(row,1,1,6).getValues()[0],n=Number(m[4]);if(!Number.isInteger(n)||n<1||n>sh.getMaxColumns()-6)throw Error('DRAFT_SCHEMA');const raw=sh.getRange(row,7,1,n).getValues()[0].map(v=>{if(typeof v!=='string'||v[0]!=='~')throw Error('DRAFT_SCHEMA');return v.slice(1);}).join('');return {ok:true,revision:Number(m[3]),savedAt:new Date(m[1]).getTime(),raw};});}catch(e){diagFailure_('LOAD',e,ref,started,'');return {ok:false,code:e.message==='SESSION_EXPIRED'?'SESSION_EXPIRED':'LOAD_FAILED',message:'未能讀取雲端進度，請重試。'};}
 }
 // Keep the legacy active-work payload and validate optional inactive work slots.
 function validDraftSlots38_(s){
@@ -26,8 +27,9 @@ function validDraftSlots38_(s){
  }
  return true;
 }
-function saveDraft(token,raw,revision){
- try{requireSession_(token);if(typeof raw!=='string'||raw.length>12000000||!Number.isInteger(revision)||revision<0)throw Error('INVALID_DRAFT');const d=JSON.parse(raw);if(d.version!==1||!['observe','practice','geometry','motifs','color'].includes(d.page)||!d.personal||!d.project||!Array.isArray(d.project.layers)||!Array.isArray(d.project.stamps)||d.project.layers.length>4||d.project.stamps.length>40||!validDraftSlots38_(d.slots38))throw Error('INVALID_DRAFT');
- return locked_(()=>{const s=requireSession_(token),sh=draftSheet_(),key=hash_(s.username),row=draftRow_(sh,key),old=row?Number(sh.getRange(row,4).getValue()):0;if(old!==revision)return {ok:false,code:'CONFLICT',message:'另一部裝置已更新進度，請保留本頁並通知老師。'};const pieces=chunks_(raw),prev=row?Number(sh.getRange(row,5).getValue()):0,width=6+Math.max(pieces.length,prev);if(sh.getMaxColumns()<width)sh.insertColumnsAfter(sh.getMaxColumns(),width-sh.getMaxColumns());const now=new Date(),values=[safeCell_(s.username,128),now,d.page,old+1,pieces.length,key,...pieces];while(values.length<width)values.push('');sh.getRange(row||sh.getLastRow()+1,1,1,width).setValues([values]);SpreadsheetApp.flush();return {ok:true,revision:old+1,savedAt:now.getTime()};});
- }catch(e){return {ok:false,code:e.message==='SESSION_EXPIRED'?'SESSION_EXPIRED':e.message==='INVALID_DRAFT'?'INVALID_DRAFT':'SAVE_FAILED',message:e.message==='INVALID_DRAFT'?'進度格式不符或超過容量，請通知老師。':'雲端儲存未成功，請重試。'};}
+function saveDraft(token,raw,revision,ref,task){
+ const started=Date.now();
+ try{requireSession_(token,ref);if(typeof raw!=='string'||raw.length>12000000||!Number.isInteger(revision)||revision<0)throw Error('INVALID_DRAFT');const d=JSON.parse(raw);if(d.version!==1||!['observe','practice','geometry','motifs','color'].includes(d.page)||!d.personal||!d.project||!Array.isArray(d.project.layers)||!Array.isArray(d.project.stamps)||d.project.layers.length>4||d.project.stamps.length>40||!validDraftSlots38_(d.slots38))throw Error('INVALID_DRAFT');
+ return locked_(()=>{const s=requireSession_(token,ref),sh=draftSheet_(),key=hash_(s.username),row=draftRow_(sh,key),old=row?Number(sh.getRange(row,4).getValue()):0;if(old!==revision)return {ok:false,code:'CONFLICT',message:'另一部裝置已更新進度，請保留本頁並通知老師。'};const pieces=chunks_(raw),prev=row?Number(sh.getRange(row,5).getValue()):0,width=6+Math.max(pieces.length,prev);if(sh.getMaxColumns()<width)sh.insertColumnsAfter(sh.getMaxColumns(),width-sh.getMaxColumns());const now=new Date(),values=[safeCell_(s.username,128),now,d.page,old+1,pieces.length,key,...pieces];while(values.length<width)values.push('');sh.getRange(row||sh.getLastRow()+1,1,1,width).setValues([values]);SpreadsheetApp.flush();return {ok:true,revision:old+1,savedAt:now.getTime()};});
+ }catch(e){diagFailure_('SAVE',e,ref,started,task);return {ok:false,code:e.message==='SESSION_EXPIRED'?'SESSION_EXPIRED':e.message==='INVALID_DRAFT'?'INVALID_DRAFT':'SAVE_FAILED',message:e.message==='INVALID_DRAFT'?'進度格式不符或超過容量，請通知老師。':'雲端儲存未成功，請重試。'};}
 }
