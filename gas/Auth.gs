@@ -5,14 +5,14 @@ function locked_(fn){const l=LockService.getScriptLock();l.waitLock(15000);try{r
 function diagRef_(v){return typeof v==='string'&&/^[A-Z0-9]{12}$/.test(v)?v:'';}
 function diagChoice_(v,choices){return choices.includes(v)?v:'UNKNOWN';}
 function diagLog_(event,code,ref,details,sheet){
- const row={version:'R5.1',time:new Date().toISOString(),event,code,ref:diagRef_(ref),...(details||{})};
+ const row={version:'R5.2',time:new Date().toISOString(),event,code,ref:diagRef_(ref),...(details||{})};
  try{console.log(JSON.stringify(row));}catch(_){}
  // Execution / Cloud Logging only: never touch a spreadsheet in login.
 
 }
 function diagFailure_(event,e,ref,started,task){
  const msg=e&&typeof e.message==='string'?e.message:'';
- const known=['SESSION_EXPIRED','DATABASE_NOT_CONFIGURED','INVALID_DATA','PAYLOAD_TOO_LARGE','INVALID_DRAFT','DRAFT_SCHEMA','STORAGE_NOT_CONFIGURED','STORAGE_POINTER','STORAGE_INTEGRITY','STORAGE_SCHEMA','ROSTER_NOT_CONFIGURED','ROSTER_DUPLICATE','CLASS_SCHEMA','DUPLICATE_INDEX','MIGRATION_NOT_READY'];
+ const known=['SESSION_SERVICE_ERROR','SESSION_EXPIRED','DATABASE_NOT_CONFIGURED','INVALID_DATA','PAYLOAD_TOO_LARGE','INVALID_DRAFT','DRAFT_SCHEMA','STORAGE_NOT_CONFIGURED','STORAGE_POINTER','STORAGE_INTEGRITY','STORAGE_SCHEMA','ROSTER_NOT_CONFIGURED','ROSTER_DUPLICATE','CLASS_SCHEMA','DUPLICATE_INDEX','MIGRATION_NOT_READY'];
  const code=known.includes(msg)?msg:/lock.*(timeout|timed out|wait)|timed out.*lock/i.test(msg)?'LOCK_TIMEOUT':'SERVICE_ERROR';
  diagLog_(event,code,ref,{elapsedMs:Date.now()-started,task:diagChoice_(task,['observe','practice','geometry','motifs','color'])},true);
 }
@@ -49,14 +49,14 @@ function login(username,pin,diagnosticId,context){
 function requireSession_(token,ref){
  if(typeof token!=='string'||!/^[a-f0-9]{64}$/i.test(token)){diagLog_('SESSION','INVALID_TOKEN',ref,{},false);throw new Error('SESSION_EXPIRED');}
  const props=PropertiesService.getScriptProperties(),k='session:'+hash_(token);
- let s,code='MISSING';try{const raw=props.getProperty(k);if(raw){try{s=JSON.parse(raw);code='INVALID_RECORD';}catch(_){code='INVALID_RECORD';}}}catch(_){code='READ_ERROR';}
+ let s,code='MISSING';try{const raw=props.getProperty(k);if(raw){try{s=JSON.parse(raw);code='INVALID_RECORD';}catch(_){code='INVALID_RECORD';}}}catch(_){diagLog_('SESSION','READ_ERROR',ref,{},false);throw Error('SESSION_SERVICE_ERROR');}
  if(!s||typeof s.username!=='string'||!Number.isFinite(s.expires)||Date.now()>=s.expires){
   if(s&&typeof s.username==='string'&&Number.isFinite(s.expires)&&Date.now()>=s.expires)code='EXPIRED';
-  diagLog_('SESSION',code,(s&&s.diagnosticId)||ref,{},false);props.deleteProperty(k);throw new Error('SESSION_EXPIRED');
+  diagLog_('SESSION',code,(s&&s.diagnosticId)||ref,{},false);try{props.deleteProperty(k);}catch(_){}throw new Error('SESSION_EXPIRED');
  }
  return s;
 }
-function logout(token){if(typeof token==='string'&&/^[a-f0-9]{64}$/i.test(token))locked_(()=>PropertiesService.getScriptProperties().deleteProperty('session:'+hash_(token)));return {ok:true};}
+function logout(token){if(typeof token==='string'&&/^[a-f0-9]{64}$/i.test(token))PropertiesService.getScriptProperties().deleteProperty('session:'+hash_(token));return {ok:true};}
 
 // Run as private time-driven maintenance (not a student RPC).
 function cleanupSessions51_(){const p=PropertiesService.getScriptProperties(),all=p.getProperties(),now=Date.now();for(const k of Object.keys(all))if(k.startsWith('session:')){try{if(JSON.parse(all[k]).expires<=now)p.deleteProperty(k);}catch(_){p.deleteProperty(k);}}}
