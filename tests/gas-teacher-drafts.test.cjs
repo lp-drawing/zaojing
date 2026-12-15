@@ -1,0 +1,17 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const source=fs.readFileSync('teacher/TeacherGallery.gs','utf8');
+const ctx=vm.createContext({});vm.runInContext(source,ctx);
+const layers=[{type:'square',size:155,angle:0,stroke:14},{type:'circle',size:100,angle:0,stroke:3},{type:'diamond',size:50,angle:45,stroke:2}];
+const d={version:1,page:'motifs',personal:{student:{name:'測試',className:'2A',number:'3'},layers,touched:true},project:{preset26:{id:'octagon',method:'layered'},layers,stamps:[]},slots38:{index:{practice:1,motifs:0},banks:{practice:[{layers,touched:true},null,{layers,touched:false}],motifs:[null,{preset26:{id:'diamond',method:'nested'}},{preset26:{id:'octagon',method:'layered'}}]}}};
+let r=ctx.zaojingDraftPreview_(d);assert.equal(r.student.name,'測試');assert.equal(r.works.length,4);assert.deepEqual(Array.from(r.works,w=>w.task),[2,2,3,3]);assert.deepEqual(Array.from(r.works.slice(0,2),w=>w.slot),[1,2]);assert(r.works[0].svg.includes('stroke-width="14"'));assert(r.works[0].svg.includes('rotate(45)'));assert(r.works[2].label.includes('八角天穹'));assert.equal((r.works[2].svg.match(/stroke-width=/g)||[]).length,8);
+assert(!ctx.zaojingDraftSvg_([{type:'<script>',size:1,angle:0},...layers.slice(1)],true));
+assert.equal(ctx.zaojingDraftPreview_({version:1,page:'motifs',personal:{layers},project:{preset26:{id:'__proto__',method:'nested'}}}).works.length,0);
+assert.equal(ctx.zaojingDraftPreview_({version:1,page:'practice',personal:{layers},project:{}}).works.length,1);
+const meta=['student','date','motifs',1,1,'key'],row=[...meta,'~'+JSON.stringify(d)];
+const fake={getLastRow:()=>2,getMaxColumns:()=>7,getRange:(r,c,n,w)=>({getDisplayValue:()=> '帳戶索引',getValues:()=>[w===6?meta:row],getDisplayValues:()=>[meta.map(String)]})};
+ctx.SpreadsheetApp={getActiveSpreadsheet:()=>({getSheetByName:()=>fake})};
+assert.equal(ctx.zaojingDraftGalleryList()[0].account,'student');assert.equal(ctx.zaojingDraftGalleryRead(2,'key').works.length,4);assert.throws(()=>ctx.zaojingDraftGalleryRead(2,'bad'),/紀錄已移動/);
+let html;ctx.HtmlService={createHtmlOutput:h=>{html=h;return {setWidth(){return this},setHeight(){return this}}}};ctx.SpreadsheetApp.getUi=()=>({showModalDialog(){}});
+ctx.openZaojingDraftGallery();new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);assert(html.includes('並非正式繳交'));
+ctx.openZaojingGallery();new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);assert(html.includes('05 個人上色'));
+console.log('Teacher draft gallery: slot, preset, read-only record, invalid geometry and client syntax tests passed');

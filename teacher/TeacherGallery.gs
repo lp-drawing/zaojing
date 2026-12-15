@@ -1,7 +1,7 @@
 // Install ONLY in the Apps Script project opened from the teacher's private spreadsheet.
 // Do not add this file to the student web-app project or deploy it as a web app.
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('藻井作品').addItem('教師作品圖庫','openZaojingGallery').addToUi();
+  SpreadsheetApp.getUi().createMenu('藻井作品').addItem('教師作品圖庫','openZaojingGallery').addItem('任務二、三｜雲端草稿','openZaojingDraftGallery').addToUi();
 }
 function openZaojingGallery() {
   const html = HtmlService.createHtmlOutput(`<!doctype html><html lang="zh-Hant"><head><base target="_top"><style>
@@ -84,4 +84,105 @@ function zaojingGalleryZip(items,cls,task,desk,part,total){
   if(!blobs.length)return {name,base64:'',skipped};
   const zip=Utilities.zip(blobs,name);
   return {name,base64:Utilities.base64Encode(zip.getBytes()),skipped};
+}
+
+// R4.4 teacher-only: read existing drafts without changing the student web app,
+// promoting them to submissions, writing to Sheets or taking the student script lock.
+function openZaojingDraftGallery(){
+ const html=HtmlService.createHtmlOutput(`<!doctype html><html lang="zh-Hant"><head><base target="_top"><style>
+ *{box-sizing:border-box}body{font:14px system-ui,sans-serif;color:#234b43;background:#f6f4ed;margin:0;padding:16px}h2{margin:0 0 6px}p{margin:6px 0}header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}input,select,button{font:inherit;border:1px solid #aabbb4;border-radius:6px;padding:8px;background:white;color:#234b43}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.student{background:white;border:1px solid #d4dcd6;border-radius:10px;padding:12px;margin:10px 0}.student h3{margin:0 0 4px;font-size:16px}.muted{color:#64776f}.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px}.work{border:1px solid #d4dcd6;border-radius:8px;padding:8px;overflow-wrap:anywhere}.work img{width:100%;aspect-ratio:1;object-fit:contain;cursor:zoom-in;background:white}.work strong{display:block;margin-top:5px}.preview{position:fixed;inset:0;background:#000c;display:none;justify-content:center;align-items:center;padding:24px;cursor:zoom-out}.preview img{max-height:95%;max-width:95%;background:white}.warning{background:#fff1d9;padding:10px;border-radius:6px}
+ </style></head><body><h2>任務二、三｜雲端草稿</h2><p class="warning">只讀取學生最新雲端進度，並非正式繳交。任務二按已儲存的作品槽還原；任務三按仍保留的構圖選擇重建。已被覆蓋或未成功儲存的作品不能復原。</p>
+ <header><label>帳戶搜尋 <input id="search" placeholder="輸入登入帳戶"></label><label>任務 <select id="task"><option value="">二及三</option><option value="2">02 個人構圖</option><option value="3">03 幾何構圖</option></select></label><button id="refresh">重新整理</button><button id="prev">上一頁</button><button id="next">下一頁</button><span id="count"></span></header>
+ <p id="msg" role="status">載入學生紀錄…</p><div id="list"></div><div id="preview" class="preview"><img alt="放大草稿"></div>
+ <script>
+ const $=id=>document.getElementById(id);let rows=[],page=0,epoch=0;const size=6;
+ function rpc(name,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args));}
+ function fail(e){$('msg').textContent=e.message||String(e);}
+ function svgUrl(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+ function filtered(){const q=$('search').value.trim().toLowerCase();return rows.filter(r=>!q||r.account.toLowerCase().includes(q));}
+ function addText(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e;}
+ async function load(){const g=++epoch;$('msg').textContent='載入學生紀錄…';$('list').replaceChildren();try{const result=await rpc('zaojingDraftGalleryList');if(g!==epoch)return;rows=result;page=0;render();}catch(e){if(g===epoch)fail(e);}}
+ async function render(){const g=++epoch,all=filtered(),pages=Math.max(1,Math.ceil(all.length/size));page=Math.max(0,Math.min(page,pages-1));$('count').textContent=all.length+' 個帳戶｜第 '+(page+1)+' / '+pages+' 頁';$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('list').replaceChildren();$('msg').textContent=all.length?'正在讀取本頁草稿…':'沒有符合條件的帳戶。';const batch=all.slice(page*size,(page+1)*size),task=$('task').value;
+ const targets=batch.map(r=>{const card=document.createElement('article');card.className='student';$('list').append(card);addText(card,'h3',r.account);addText(card,'p','最後儲存：'+r.time+'｜任務：'+r.page,'muted');const status=addText(card,'p','讀取中…');return {r,card,status};});
+ // At most two concurrent reads; avoid loading every student's multi-megabyte draft.
+ let next=0,finished=0,errors=0,works=0;
+ async function worker(){while(g===epoch&&next<targets.length){const {r,card,status}=targets[next++];try{const d=await rpc('zaojingDraftGalleryRead',r.row,r.key);if(g!==epoch)return;const person=[d.student.className,d.student.number,d.student.name].filter(Boolean).join(' ');if(person)card.querySelector('h3').textContent=person+'｜'+r.account;const list=d.works.filter(w=>!task||String(w.task)===task);status.textContent=list.length?'':'沒有可還原的此任務草稿。';if(list.length){const grid=document.createElement('div');grid.className='works';card.append(grid);for(const w of list){const box=document.createElement('div');box.className='work';grid.append(box);const img=document.createElement('img');img.src=svgUrl(w.svg);img.alt=w.label;box.append(img);img.onclick=()=>{$('preview').querySelector('img').src=img.src;$('preview').style.display='flex';};addText(box,'strong',w.label);if(w.note)addText(box,'p',w.note,'muted');const button=document.createElement('button');button.textContent='下載預覽 PNG';box.append(button);button.onclick=()=>{const c=document.createElement('canvas');c.width=1000;c.height=1100;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,1100);ctx.drawImage(img,0,0,1000,1000);ctx.fillStyle='#234b43';ctx.font='24px sans-serif';ctx.fillText(w.label+'（雲端草稿）',20,1040,960);ctx.fillText(person||r.account,20,1075,960);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='藻井_草稿_任務'+w.task+'_'+(person||r.account)+'_'+w.slot+'.png';a.click();};}works+=list.length;}}catch(e){if(g!==epoch)return;errors++;status.textContent='草稿讀取失敗：'+(e.message||String(e));}finally{if(g===epoch){finished++;$('msg').textContent='本頁 '+finished+' / '+batch.length+' 個帳戶｜'+works+' 份草稿'+(errors?'｜'+errors+' 個讀取失敗':'');}}}}
+ await Promise.all([worker(),worker()]);}
+ $('search').oninput=()=>{page=0;render();};$('task').onchange=()=>{page=0;render();};$('refresh').onclick=load;$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};$('preview').onclick=function(){this.style.display='none';};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('preview').style.display='none';});load();
+ </script></body></html>`).setWidth(1100).setHeight(720);
+ SpreadsheetApp.getUi().showModalDialog(html,'任務二、三｜雲端草稿');
+}
+function zaojingDraftGallerySheet_(){
+ const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Drafts');
+ if(!sh)throw Error('找不到 Drafts 工作表。請在原本儲存學生作品的試算表開啟圖庫。');
+ if(sh.getRange(1,6).getDisplayValue()!=='帳戶索引')throw Error('Drafts 工作表格式不符。');
+ return sh;
+}
+function zaojingDraftGalleryList(){
+ const sh=zaojingDraftGallerySheet_(),n=sh.getLastRow()-1;
+ if(n<=0)return [];
+ const labels={observe:'01 建築觀察',practice:'02 個人構圖',geometry:'03 幾何構圖',motifs:'04 紋樣設計',color:'05 個人上色'};
+ return sh.getRange(2,1,n,6).getDisplayValues().map((r,i)=>({row:i+2,account:r[0],time:r[1],page:labels[r[2]]||'其他',key:r[5]})).filter(r=>r.account&&r.key).sort((a,b)=>a.account.localeCompare(b.account,'zh-Hant',{numeric:true}));
+}
+function zaojingDraftGalleryRead(row,key){
+ const sh=zaojingDraftGallerySheet_();
+ if(!Number.isInteger(row)||row<2||row>sh.getLastRow()||typeof key!=='string')throw Error('無效草稿紀錄');
+ const m=sh.getRange(row,1,1,6).getValues()[0],n=Number(m[4]);
+ if(String(m[5])!==key)throw Error('紀錄已移動，請重新整理');
+ if(!Number.isInteger(n)||n<1||n>sh.getMaxColumns()-6||n>301)throw Error('草稿資料分段數有誤');
+ const all=sh.getRange(row,1,1,6+n).getValues()[0];
+ if(String(all[5])!==key||Number(all[4])!==n)throw Error('草稿正在更新，請重新整理');
+ const raw=all.slice(6).map(v=>{if(typeof v!=='string'||v[0]!=='~')throw Error('草稿資料不完整');return v.slice(1);}).join('');
+ if(raw.length>12000000)throw Error('草稿超過容量');
+ return zaojingDraftPreview_(JSON.parse(raw));
+}
+function zaojingDraftPreview_(d){
+ if(!d||d.version!==1||!d.personal||!d.project)throw Error('草稿格式不符');
+ const st=d.personal.student||{},clean=(s,n)=>typeof s==='string'?s.slice(0,n):'';
+ const student={name:clean(st.name,40),className:clean(st.className,12),number:clean(st.number,6)},works=[];
+ const slots=d.slots38||{},index=Number.isInteger(slots.index?.practice)&&slots.index.practice>=0&&slots.index.practice<3?slots.index.practice:0;
+ const bank=Array.isArray(slots.banks?.practice)?slots.banks.practice:[];
+ for(let i=0;i<3;i++){
+  const p=i===index?d.personal:bank[i];if(!p||!Array.isArray(p.layers))continue;
+  // Exclude untouched, unlabelled initial defaults (not evidence of a student's work).
+  if(i===index&&!p.touched&&!student.name&&!student.className&&!student.number&&d.page!=='practice')continue;
+  if(i!==index&&!p.touched)continue;
+  const svg=zaojingDraftSvg_(p.layers,true);if(!svg)continue;
+  works.push({task:2,slot:i+1,label:'02 個人構圖｜作品 '+(i+1),note:p.touched?'已儲存構圖':'未記錄構圖調整',svg});
+ }
+ const names={squarecircle:'外方內圓',diamond:'方菱構圖',octagon:'八角天穹',round:'圓形花境'};
+ const presets={
+ squarecircle:{nested:[['square',178],['circle',112],['square',49],['circle',25]],layered:[['square',178],['circle',139],['circle',90],['circle',42]]},
+ diamond:{nested:[['square',178],['diamond',143],['square',65],['circle',29]],layered:[['square',178],['diamond',150],['diamond',105],['circle',43]]},
+ octagon:{nested:[['square',178],['oct',132],['diamond',79],['circle',30]],layered:[['square',178],['oct',145],['oct',93],['circle',40]]},
+ round:{nested:[['circle',178],['oct',123],['circle',77],['diamond',39]],layered:[['circle',178],['circle',135],['circle',90],['circle',42]]}};
+ const idx=Number.isInteger(slots.index?.motifs)&&slots.index.motifs>=0&&slots.index.motifs<3?slots.index.motifs:0,mb=Array.isArray(slots.banks?.motifs)?slots.banks.motifs:[],seen=new Set();
+ for(let i=0;i<3;i++){
+  const p=i===idx?d.project:mb[i],v=p?.preset26;
+  if(!v||!Object.prototype.hasOwnProperty.call(presets,v.id)||!['nested','layered'].includes(v.method))continue;
+  const k=v.id+':'+v.method;if(seen.has(k))continue;seen.add(k);
+  const layers=presets[v.id][v.method].map(([type,size])=>({type,size,angle:0}));
+  const svg=zaojingDraftSvg_(layers,false);
+  works.push({task:3,slot:i+1,label:'03 '+names[v.id]+'｜'+(v.method==='nested'?'套疊':'層疊'),note:'按存檔中保留的構圖選擇重建（任務四作品槽 '+(i+1)+'）',svg});
+ }
+ return {student,works};
+}
+function zaojingDraftSvg_(layers,personal){
+ if(!Array.isArray(layers)||layers.length<3||layers.length>4)return '';
+ const colors=['#263f37','#96713d','#426c60','#a05041'],types=['square','diamond','oct','circle'];
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),f=n=>Number(n.toFixed(3));
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><rect width="600" height="600" fill="white"/>';
+ for(let i=0;i<layers.length;i++){
+  const l=layers[i];if(!l||!types.includes(l.type)||!Number.isFinite(l.size)||!Number.isFinite(l.angle))return '';
+  const r=clamp(l.size,20,240)*1.45,angle=f(clamp(l.angle,0,360)),w=personal?clamp(Number.isFinite(l.stroke)?l.stroke:2.3,1,36):2.3;
+  const stroke=personal&&w>=8?'#eaf1e8':colors[i];
+  function shape(rad){const attr=' fill="none" stroke="'+stroke+'" stroke-width="'+f(w)+'" stroke-linejoin="'+(personal?'miter':'round')+'"/>';
+   if(l.type==='square')return '<rect x="'+f(-rad)+'" y="'+f(-rad)+'" width="'+f(rad*2)+'" height="'+f(rad*2)+'"'+attr;
+   if(l.type==='circle')return '<circle cx="0" cy="0" r="'+f(rad)+'"'+attr;
+   const pts=l.type==='diamond'?[[0,-rad],[rad,0],[0,rad],[-rad,0]]:Array.from({length:8},(_,j)=>{const a=(j*45+22.5)*Math.PI/180;return [rad*Math.cos(a)/Math.cos(Math.PI/8),rad*Math.sin(a)/Math.cos(Math.PI/8)];});
+   return '<polygon points="'+pts.map(p=>p.map(f).join(',')).join(' ')+'"'+attr;
+  }
+  svg+='<g transform="translate(300 300) rotate('+angle+')">'+shape(r)+(personal?'':shape(Math.max(3,r-6)))+'</g>';
+ }
+ return svg+'</svg>';
 }
