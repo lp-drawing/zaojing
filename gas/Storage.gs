@@ -1,9 +1,7 @@
 // R5.0 isolated staging storage. No real IDs belong in source control.
 const DRIVE_FORMAT5_='JSON+SVG+PNG gzip R5';
 function storageConfig5_(){
- const p=PropertiesService.getScriptProperties(),db=p.getProperty('DB_ID'),dest=p.getProperty('R5_DEST_ID'),source=p.getProperty('R5_SOURCE_ID'),folder=p.getProperty('R5_FOLDER_ID');
- if(!db||!dest||db!==dest||!source||source===dest||!folder)throw Error('STORAGE_NOT_CONFIGURED');
- return {dest,source,folder};
+ return scope51_();
 }
 function pointer5_(s){const m=typeof s==='string'&&s.match(/^@drive5:([A-Za-z0-9_-]{10,}):([A-Za-z0-9_-]{43}):(\d{1,8})$/);return m?{id:m[1],digest:m[2],length:Number(m[3])}:null;}
 function createBlob5_(raw){

@@ -5,22 +5,14 @@ function locked_(fn){const l=LockService.getScriptLock();l.waitLock(15000);try{r
 function diagRef_(v){return typeof v==='string'&&/^[A-Z0-9]{12}$/.test(v)?v:'';}
 function diagChoice_(v,choices){return choices.includes(v)?v:'UNKNOWN';}
 function diagLog_(event,code,ref,details,sheet){
- const row={version:'R5.0-test',time:new Date().toISOString(),event,code,ref:diagRef_(ref),...(details||{})};
+ const row={version:'R5.1',time:new Date().toISOString(),event,code,ref:diagRef_(ref),...(details||{})};
  try{console.log(JSON.stringify(row));}catch(_){}
- if(!sheet)return;
- // Optional teacher-created tab; no shared lock, no sheet creation or retries during login.
- try{
-  const id=PropertiesService.getScriptProperties().getProperty('DB_ID');
-  if(!id)return;
-  if(typeof storageConfig5_==='function')storageConfig5_();
-  const sh=SpreadsheetApp.openById(id).getSheetByName('Debug Log');
-  if(!sh)return;
-  sh.appendRow([row.time,row.version,row.event,row.code,row.ref,row.elapsedMs??'',row.httpStatus??'',row.nav??'',row.previous??'',row.previousRef??'',row.task??'',row.lockMs??'']);
- }catch(_){try{console.warn('R5.0 DEBUG_SHEET_WRITE_FAILED '+row.ref);}catch(__){}}
+ // Execution / Cloud Logging only: never touch a spreadsheet in login.
+
 }
 function diagFailure_(event,e,ref,started,task){
  const msg=e&&typeof e.message==='string'?e.message:'';
- const known=['SESSION_EXPIRED','DATABASE_NOT_CONFIGURED','INVALID_DATA','PAYLOAD_TOO_LARGE','INVALID_DRAFT','DRAFT_SCHEMA','STORAGE_NOT_CONFIGURED','STORAGE_POINTER','STORAGE_INTEGRITY','STORAGE_SCHEMA'];
+ const known=['SESSION_EXPIRED','DATABASE_NOT_CONFIGURED','INVALID_DATA','PAYLOAD_TOO_LARGE','INVALID_DRAFT','DRAFT_SCHEMA','STORAGE_NOT_CONFIGURED','STORAGE_POINTER','STORAGE_INTEGRITY','STORAGE_SCHEMA','ROSTER_NOT_CONFIGURED','ROSTER_DUPLICATE','CLASS_SCHEMA','DUPLICATE_INDEX','MIGRATION_NOT_READY'];
  const code=known.includes(msg)?msg:/lock.*(timeout|timed out|wait)|timed out.*lock/i.test(msg)?'LOCK_TIMEOUT':'SERVICE_ERROR';
  diagLog_(event,code,ref,{elapsedMs:Date.now()-started,task:diagChoice_(task,['observe','practice','geometry','motifs','color'])},true);
 }
@@ -47,10 +39,12 @@ function login(username,pin,diagnosticId,context){
  if(!body||typeof body!=='object'||typeof body.valid!=='boolean')return fail('OTP_BAD_RESPONSE','學校驗證服務暫時無法使用。');
  if(body.valid!==true)return fail('OTP_REJECTED','帳戶或 OTP PIN 無效。');
  try{
-  stage='SESSION_LOCK';lockStarted=Date.now();
-  const result=locked_(()=>{details.lockMs=Date.now()-lockStarted;stage='SESSION_WRITE';const props=PropertiesService.getScriptProperties(),now=Date.now(),all=props.getProperties();Object.keys(all).filter(k=>k.startsWith('session:')).forEach(k=>{try{if(JSON.parse(all[k]).expires<=now)props.deleteProperty(k);}catch(_){props.deleteProperty(k);}});const token=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,''),expires=now+SESSION_TTL_;props.setProperty('session:'+hash_(token),JSON.stringify({username:u,expires,diagnosticId:ref}));return {ok:true,token,username:u,expires};});
-  return finish('OK',result);
- }catch(_){if(stage==='SESSION_LOCK')details.lockMs=Date.now()-lockStarted;return fail(stage+'_ERROR','登入服務暫時無法使用，請稍後再試。');}
+  stage='SESSION_WRITE';
+  // A unique token has its own property; no global sheet or lock for session creation.
+  const props=PropertiesService.getScriptProperties(),now=Date.now(),token=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,''),expires=now+SESSION_TTL_;
+  props.setProperty('session:'+hash_(token),JSON.stringify({username:u,expires,diagnosticId:ref}));
+  return finish('OK',{ok:true,token,username:u,expires});
+ }catch(_){return fail(stage+'_ERROR','登入服務暫時無法使用，請稍後再試。');}
 }
 function requireSession_(token,ref){
  if(typeof token!=='string'||!/^[a-f0-9]{64}$/i.test(token)){diagLog_('SESSION','INVALID_TOKEN',ref,{},false);throw new Error('SESSION_EXPIRED');}
@@ -63,3 +57,6 @@ function requireSession_(token,ref){
  return s;
 }
 function logout(token){if(typeof token==='string'&&/^[a-f0-9]{64}$/i.test(token))locked_(()=>PropertiesService.getScriptProperties().deleteProperty('session:'+hash_(token)));return {ok:true};}
+
+// Run as private time-driven maintenance (not a student RPC).
+function cleanupSessions51_(){const p=PropertiesService.getScriptProperties(),all=p.getProperties(),now=Date.now();for(const k of Object.keys(all))if(k.startsWith('session:')){try{if(JSON.parse(all[k]).expires<=now)p.deleteProperty(k);}catch(_){p.deleteProperty(k);}}}

@@ -12,8 +12,8 @@ function env({status=200,body='{"valid":true}',fetchError=false,lockErrorAt=0,sh
  const login=()=>ctx.login('student','123456','ABCD12345678',{nav:'reload',previous:'SERVER_EXPIRY_SAVE',previousRef:'0123456789AB',task:'practice'});
  return {login,ctx,logs,rows,cache,props};
 }
-for(const [config,code] of [[{},'OK'],[{body:'{"valid":false}'},'OTP_REJECTED'],[{status:429},'OTP_HTTP_ERROR'],[{body:'not json'},'OTP_BAD_RESPONSE'],[{fetchError:true},'OTP_FETCH_ERROR'],[{lockErrorAt:1},'ATTEMPT_LOCK_ERROR'],[{lockErrorAt:2},'SESSION_LOCK_ERROR'],[{sheetError:true},'OK']]){
- const x=env(config),r=x.login();assert.equal(r.diagnosticCode,code);assert.equal(r.ok,code==='OK');assert.equal(x.logs[0].code,'START');assert.equal(x.logs.at(-1).ref,'ABCD12345678');assert.equal(x.logs.at(-1).code,code);assert(!JSON.stringify(x.logs).includes('student'));assert(!JSON.stringify(x.logs).includes('123456"'));if(r.token)assert(!JSON.stringify(x.logs).includes(r.token));if(!config.sheetError)assert.equal(x.rows[0][3],code);
+for(const [config,code] of [[{},'OK'],[{body:'{"valid":false}'},'OTP_REJECTED'],[{status:429},'OTP_HTTP_ERROR'],[{body:'not json'},'OTP_BAD_RESPONSE'],[{fetchError:true},'OTP_FETCH_ERROR'],[{lockErrorAt:1},'ATTEMPT_LOCK_ERROR'],[{lockErrorAt:2},'OK'],[{sheetError:true},'OK']]){
+ const x=env(config),r=x.login();assert.equal(r.diagnosticCode,code);assert.equal(r.ok,code==='OK');assert.equal(x.logs[0].code,'START');assert.equal(x.logs.at(-1).ref,'ABCD12345678');assert.equal(x.logs.at(-1).code,code);assert(!JSON.stringify(x.logs).includes('student'));assert(!JSON.stringify(x.logs).includes('123456"'));if(r.token)assert(!JSON.stringify(x.logs).includes(r.token));assert.equal(x.rows.length,0);
 }
 {
  const x=env();x.cache.set('authTotal','200');assert.equal(x.login().diagnosticCode,'RATE_GLOBAL');
