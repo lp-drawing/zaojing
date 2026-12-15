@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),zlib=require('node:zlib');
 const read=p=>fs.readFileSync(p,'utf8');
 const hash=s=>crypto.createHash('sha256').update(s).digest('base64url');
-const props={R51_MASTER_ID:'stage',R51_CLASSES:JSON.stringify({UNMATCHED:'unknown', '2A':'classA'}),R5_SOURCE_ID:'fake-source',R5_FOLDER_ID:'private-folder'};
+const props={R52_MASTER_ID:'stage',R52_ROUTES:JSON.stringify({'UNMATCHED|Drafts':'unknown', '2A|Drafts':'classA'}),R5_SOURCE_ID:'fake-source',R5_FOLDER_ID:'private-folder'};
 const propertyService={getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v};
 const files=new Map();let seq=0;const blob=b=>({bytes:Buffer.from(b),getDataAsString(){return this.bytes.toString('utf8')}});
 const context=vm.createContext({hash_:hash,PropertiesService:{getScriptProperties:()=>propertyService},Utilities:{
@@ -22,7 +22,7 @@ assert.throws(()=>run('readBlob5_(ptr,12000000)'),/STORAGE_POINTER/);
 assert.throws(()=>run('galleryReadStored5_([ptr],12000000)'),/指定資料夾/);
 f.folder='private-folder';const orig=f.b;f.b=blob(zlib.gzipSync(Buffer.from(context.raw.replace('FICTITIOUS','CORRUPTION'))));
 assert.throws(()=>run('readBlob5_(ptr,12000000)'),/STORAGE_INTEGRITY/);
-f.b=orig;props.R51_MASTER_ID='fake-source';assert.throws(()=>run('createBlob5_(raw)'),/STORAGE_NOT_CONFIGURED/);props.R51_MASTER_ID='stage';
+f.b=orig;props.R52_MASTER_ID='fake-source';assert.throws(()=>run('createBlob5_(raw)'),/STORAGE_NOT_CONFIGURED/);props.R52_MASTER_ID='stage';
 assert.equal(run('r5Chunks_("x".repeat(39999)+"🌸").join("").length'),40003);
 assert.throws(()=>run('r5Config_("ROLLBACK")'),/R5_CONFIG/);
 console.log('R5 synthetic gzip, SHA-256, legacy chunks, destination guard and gallery read tests passed');
