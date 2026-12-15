@@ -5,21 +5,22 @@ function locked_(fn){const l=LockService.getScriptLock();l.waitLock(15000);try{r
 function diagRef_(v){return typeof v==='string'&&/^[A-Z0-9]{12}$/.test(v)?v:'';}
 function diagChoice_(v,choices){return choices.includes(v)?v:'UNKNOWN';}
 function diagLog_(event,code,ref,details,sheet){
- const row={version:'R4.4',time:new Date().toISOString(),event,code,ref:diagRef_(ref),...(details||{})};
+ const row={version:'R5.0-test',time:new Date().toISOString(),event,code,ref:diagRef_(ref),...(details||{})};
  try{console.log(JSON.stringify(row));}catch(_){}
  if(!sheet)return;
  // Optional teacher-created tab; no shared lock, no sheet creation or retries during login.
  try{
   const id=PropertiesService.getScriptProperties().getProperty('DB_ID');
   if(!id)return;
+  if(typeof storageConfig5_==='function')storageConfig5_();
   const sh=SpreadsheetApp.openById(id).getSheetByName('Debug Log');
   if(!sh)return;
   sh.appendRow([row.time,row.version,row.event,row.code,row.ref,row.elapsedMs??'',row.httpStatus??'',row.nav??'',row.previous??'',row.previousRef??'',row.task??'',row.lockMs??'']);
- }catch(_){try{console.warn('R4.4 DEBUG_SHEET_WRITE_FAILED '+row.ref);}catch(__){}}
+ }catch(_){try{console.warn('R5.0 DEBUG_SHEET_WRITE_FAILED '+row.ref);}catch(__){}}
 }
 function diagFailure_(event,e,ref,started,task){
  const msg=e&&typeof e.message==='string'?e.message:'';
- const known=['SESSION_EXPIRED','DATABASE_NOT_CONFIGURED','INVALID_DATA','PAYLOAD_TOO_LARGE','INVALID_DRAFT','DRAFT_SCHEMA'];
+ const known=['SESSION_EXPIRED','DATABASE_NOT_CONFIGURED','INVALID_DATA','PAYLOAD_TOO_LARGE','INVALID_DRAFT','DRAFT_SCHEMA','STORAGE_NOT_CONFIGURED','STORAGE_POINTER','STORAGE_INTEGRITY','STORAGE_SCHEMA'];
  const code=known.includes(msg)?msg:/lock.*(timeout|timed out|wait)|timed out.*lock/i.test(msg)?'LOCK_TIMEOUT':'SERVICE_ERROR';
  diagLog_(event,code,ref,{elapsedMs:Date.now()-started,task:diagChoice_(task,['observe','practice','geometry','motifs','color'])},true);
 }

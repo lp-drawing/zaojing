@@ -1,0 +1,25 @@
+# R5.0 — isolated test only (not production)
+Keep the existing R4.4 GAS project, deployment, script properties, and spreadsheet unchanged.
+Do not merge this branch into apps-script, replace the live deployment, or point it at the school database.
+No real student information belongs in GitHub or test files.
+
+## Architecture
+- New private test spreadsheet with Submissions and Drafts index rows. Each payload (complete editable JSON, SVG and PNG where applicable) is stored as an immutable gzip file in a private Drive folder. The index stores a file ID, SHA-256, uncompressed character count and the original metadata. No public share links are generated.
+- Existing legacy chunks remain readable. New draft changes update one index row per account; identical saved payloads do not create a new file. Submission request IDs remain idempotent.
+- Autosave runs at staggered 45–60 second intervals after the previous attempt; the first timer is staggered 15–45 seconds. This lengthens the possible unsaved window; explicit save/sign-out remains important. Large payloads still pass over the network and Drive can be slow. Per-slot incremental saving, per-image thumbnails and a retention job are not implemented.
+- Drive upload is outside the global script lock; revision verification and index updates remain under the lock. Files of previous revisions and failed/racing uploads are intentionally retained until a reviewed cleanup strategy exists. No automatic deletion.
+- Before deployment test Drive service authorization, storage quota, permissions, actual GAS execution limits, simultaneous 30+ users and classroom computers. These require a test project; local Node tests are not a real GAS load test.
+
+## Fictitious staging setup
+1. Make a new private source spreadsheet with synthetic legacy test records, a separate new blank destination spreadsheet, and a new restricted Drive folder. Do not use the production spreadsheet ID as source for this exercise. Verify Drive folder sharing and keep students from directly accessing it. Use a dedicated test project (never clone production properties).
+2. In the new destination spreadsheet's Apps Script project only, copy teacher/TeacherGallery.gs and teacher/R5Migration.gs. Set script properties R5_SOURCE_ID, R5_DEST_ID, R5_FOLDER_ID to the synthetic IDs; R5_ALLOW_COPY=YES. Run r5MigrateNext manually until done=true; then r5AuditNext until done=true. Counts and hashes must match. No automatic triggers. Only Submissions and Drafts are copied; diagnostics, formatting and any other tabs are out of scope. Source must be frozen for both passes; cursors detect row counts, not all concurrent data changes. Do not run against an active database. If a conflict occurs stop and inspect; never force overwrite. Audit uses its own cursor; repeat from start only after clearing the corresponding cursor property in the isolated project.
+3. Create a separate new GAS project for the student test app. Copy gas files (including Storage.gs and appsscript.json). Set DB_ID and R5_DEST_ID to the test destination ID; R5_SOURCE_ID to the fake source ID; R5_FOLDER_ID to the private folder; DB_TAB to the Submissions numeric sheet ID. If no migration, create blank Submissions and use setupDatabase_ with the destination active and the same properties preconfigured. No real school credentials in GitHub; use test accounts only with school permission. Do NOT deploy as public or update existing deployment. The existing auth mechanism is unchanged; the test project uses separate session properties.
+4. Test restore, task 2/3 gallery, task 4/5 submission and ZIP, three slots, session expiry, simultaneous edits, repeated saves, duplicate receipt, oversized payload, Drive failure, sheet index failure, permissions and speed with synthetic data. Check actual file count and storage bytes in Drive and the index spreadsheet.
+5. Rollback rehearsal: create a third distinct private blank spreadsheet; bind separate teacher script with the same IDs plus R5_ROLLBACK_ID for this new spreadsheet and R5_ALLOW_COPY=YES. Run r5RollbackNext and r5RollbackAuditNext until done. It exports the current R5 records (including new saves) into R4.4-compatible inline chunks. Do not point the original R4.4 deployment to it during rehearsal. No writes to the original.
+6. After staging testing, a separate explicit approval is required for any production migration. Freeze writes before final snapshot/audit; verify original + new record counts, metadata, payload hashes and gallery. Preserve original spreadsheet and R4.4 deployment. If reverting after R5 goes live, stop R5 writes, export and audit into a new legacy-format spreadsheet, then switch a separately reviewed R4.4 instance to that verified database; restoring code alone cannot recover new R5 saves. Do not edit the original script properties unless a separately approved cutover plan calls for it.
+
+## Local checks
+node tests/gas-auth-diagnostics.test.cjs
+node tests/gas-teacher-drafts.test.cjs
+node tests/gas-task4-geometry.test.cjs
+node tests/gas-r5-storage.test.cjs

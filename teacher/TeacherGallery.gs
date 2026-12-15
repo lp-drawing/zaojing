@@ -55,9 +55,10 @@ function zaojingGalleryImage(row,id) {
   if(String(meta[0])!==String(id))throw new Error('紀錄已移動，請重新整理');
   const n=Number(meta[7]);
   if(!Number.isInteger(n)||n<1||n>s.getMaxColumns()-11)throw new Error('資料分段數有誤');
-  if(meta[8]!=='JSON+SVG+PNG v1')throw new Error('不支援的資料格式');
+  if(!['JSON+SVG+PNG v1','JSON+SVG+PNG gzip R5'].includes(meta[8]))throw new Error('不支援的資料格式');
   const cells=s.getRange(row,12,1,n).getValues()[0];
-  const raw=cells.map(v=>{if(typeof v!=='string'||!v.startsWith('~'))throw new Error('作品資料不完整');return v.slice(1);}).join('');
+  if(meta[8]==='JSON+SVG+PNG gzip R5'&&(n!==1||!galleryPointer5_(cells[0])))throw Error('作品指標有誤');
+  const raw=galleryReadStored5_(cells,3000000);
   const obj=JSON.parse(raw);
   return typeof obj.png==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(obj.png)?obj.png:'';
 }
@@ -132,7 +133,7 @@ function zaojingDraftGalleryRead(row,key){
  if(!Number.isInteger(n)||n<1||n>sh.getMaxColumns()-6||n>301)throw Error('草稿資料分段數有誤');
  const all=sh.getRange(row,1,1,6+n).getValues()[0];
  if(String(all[5])!==key||Number(all[4])!==n)throw Error('草稿正在更新，請重新整理');
- const raw=all.slice(6).map(v=>{if(typeof v!=='string'||v[0]!=='~')throw Error('草稿資料不完整');return v.slice(1);}).join('');
+ const raw=galleryReadStored5_(all.slice(6),12000000);
  if(raw.length>12000000)throw Error('草稿超過容量');
  return zaojingDraftPreview_(JSON.parse(raw));
 }
@@ -185,4 +186,20 @@ function zaojingDraftSvg_(layers,personal){
   svg+='<g transform="translate(300 300) rotate('+angle+')">'+shape(r)+(personal?'':shape(Math.max(3,r-6)))+'</g>';
  }
  return svg+'</svg>';
+}
+
+function galleryPointer5_(s){const m=typeof s==='string'&&s.match(/^@drive5:([A-Za-z0-9_-]{10,}):([A-Za-z0-9_-]{43}):(\d{1,8})$/);return m?{id:m[1],digest:m[2],length:Number(m[3])}:null;}
+function galleryHash5_(raw){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,raw,Utilities.Charset.UTF_8)).replace(/=+$/,'');}
+function galleryReadStored5_(cells,max){
+ const p=cells.length===1&&galleryPointer5_(cells[0]);let raw;
+ if(p){
+  const folder=PropertiesService.getScriptProperties().getProperty('R5_FOLDER_ID');
+  if(!folder||p.length<1||p.length>max)throw Error('作品指標有誤');
+  const file=DriveApp.getFileById(p.id),parents=file.getParents();let inside=false;
+  while(parents.hasNext())if(parents.next().getId()===folder)inside=true;
+  if(!inside||file.isTrashed())throw Error('作品檔案不在指定資料夾');
+  raw=Utilities.ungzip(file.getBlob()).getDataAsString('UTF-8');
+  if(raw.length!==p.length||galleryHash5_(raw)!==p.digest)throw Error('作品完整性驗證失敗');
+ }else raw=cells.map(v=>{if(typeof v!=='string'||v[0]!=='~')throw Error('作品資料不完整');return v.slice(1);}).join('');
+ if(!raw||raw.length>max)throw Error('作品超過容量');return raw;
 }
