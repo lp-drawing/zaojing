@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),zlib=require('node:zlib');
+const props={R52_BACKUP_FOLDER_ID:'backup'},files=new Map();
+const blob=bytes=>({bytes:Buffer.from(bytes),getDataAsString(){return this.bytes.toString('utf8')}});
+const file=(name,data,gzip=false)=>files.set(name,[{getBlob:()=>blob(gzip?zlib.gzipSync(JSON.stringify(data)):JSON.stringify(data))}]);
+file('COMPLETE.txt','complete');file('manifest.json',{sourceId:'old',sheets:[{id:999,name:'Drafts',rows:13,cols:11}]});
+const source=Array.from({length:13},(_,i)=>Array.from({length:11},(_,j)=>i===1&&j===1?{date:'2026-01-02T00:00:00.000Z'}:i+':'+j));
+for(let r=1;r<=13;r+=10)for(let c=1;c<=11;c+=8)file('S999_R'+r+'_C'+c+'.json.gz',{sheet:'Drafts',row:r,col:c,values:source.slice(r-1,r+9).map(a=>a.slice(c-1,c+7))},true);
+const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},DriveApp:{getFolderById:()=>({getFilesByName:n=>{const a=(files.get(n)||[]).slice();return {hasNext:()=>a.length>0,next:()=>a.shift()}}})},Utilities:{ungzip:b=>blob(zlib.gunzipSync(b.bytes))}});
+vm.runInContext(fs.readFileSync('gas/ClassMigration.gs','utf8'),ctx);
+const run=code=>vm.runInContext(code,ctx);
+assert.equal(run("backupReader52_({source:'old',folder:'new'}).getSheetByName('Drafts').getRange(2,2).getValue().toISOString()"),'2026-01-02T00:00:00.000Z');
+assert.equal(JSON.stringify(run("backupReader52_({source:'old',folder:'new'}).getSheetByName('Drafts').getRange(9,7,5,5).getValues()")),JSON.stringify(source.slice(8,13).map(a=>a.slice(6,11))));
+assert.throws(()=>run("backupReader52_({source:'not-old',folder:'new'})"),/BACKUP_MANIFEST/);
+files.delete('S999_R11_C9.json.gz');assert.throws(()=>run("backupReader52_({source:'old',folder:'new'}).getSheetByName('Drafts').getRange(11,9).getValue()"),/BACKUP_MISSING/);
+console.log('R5.2 rescue archive synthetic block crossing, dates, source guard and missing-block rejection passed');
